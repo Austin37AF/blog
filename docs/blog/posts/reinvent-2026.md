@@ -46,6 +46,10 @@ strip. Some things I learned the hard way:
   they fill up fast.
 - So in practice you can do about **one session every other hour**, not back to back.
 
+After Monday I changed my approach: keep sessions in the same event center, or at least in
+venues close to each other. Wynn/Encore and Caesars Forum, for example, are about 20–25
+minutes apart, which is manageable going back and forth.
+
 ### Reservations and queues
 
 This may just come with the size of the event and the number of attendees, but the seat
@@ -57,8 +61,9 @@ KubeCon and Open Source Summit handle this much better. Both make sure every roo
 than enough space for a big crowd, so you can just walk in.
 
 !!! tip "If it's your first re:Invent"
-    Reserve seats for the sessions you really care about. Try to group your day by venue
-    so you're not crossing the strip between sessions.
+    Plan your day by venue first and topic second. Stick to one event center or a pair of
+    nearby ones (like Wynn/Encore and Caesars Forum), and reserve seats for the sessions you
+    really care about.
 
 ## Food
 
