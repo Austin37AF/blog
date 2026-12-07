@@ -28,5 +28,9 @@ Drafts show in `mkdocs serve` but are excluded from the deployed build.
 
 ## First-time setup
 
-Repo Settings → Pages → Source: **GitHub Actions**. For a custom domain, add
-`docs/CNAME` containing the domain and point a DNS CNAME at `austin37af.github.io`.
+Repo Settings → Pages → Source: **GitHub Actions**.
+
+The site is served at `blog.cyborgcomputing.net`. DNS (CNAME `blog` → `austin37af.github.io`)
+is managed in [Austin37AF/infrastructure](https://github.com/Austin37AF/infrastructure)
+(`porkbun/` stack). The custom domain itself is set in Settings → Pages → Custom domain; with
+Actions-based deploys no `CNAME` file is needed. Keep `site_url` in `mkdocs.yml` in sync.
