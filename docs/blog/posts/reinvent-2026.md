@@ -76,29 +76,27 @@ partway through the day.
 | Time (PST) | Session | ID | Type | Level | Venue |
 |---|---|---|---|---|---|
 | 10:00 | Dealing with Terraform/IaC/Compliance in AI-era | COM354 | Meetup | 300 | Wynn/Encore, Cristal 2 |
-| 11:30 | AI Didn't Wait for Security: Now What? | COM401 | Breakout | 400 | Wynn/Encore, Encore Ballroom 5 |
 | 11:30 | AWS infrastructure as code: A year in review | DVT202 | Breakout | 200 | Caesars Forum, Forum 120 |
 | 13:00 | Layered security for Amazon EKS: Patterns that scale | CON305-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
 | 14:30 | Reduce LLM inference costs up to 80% through caching with Valkey | OPN405-R | Chalk talk | 400 | Caesars Forum, Academy 417 |
 | 16:30 | The future of Kubernetes on AWS | CON201 | Breakout | 200 | Caesars Forum, Forum 120 |
-
-<!-- TODO: COM401 and DVT202 overlap at 11:30; confirm which one (or both) -->
 
 **Dealing with Terraform/IaC/Compliance in AI-era (COM354).** A community meetup on how
 Terraform work changes when you combine it with AI for day-to-day DevOps/SRE tasks: what
 works, what doesn't, and what's getting harder.
 <!-- TODO: takeaway -->
 
-**AI Didn't Wait for Security: Now What? (COM401).** Ran Isenberg and Stav Ochakovski on
-governing agentic AI that developers already use: a central MCP broker built on Amazon
-Bedrock AgentCore Gateway and Runtime, identity and permissions for agent requests, and a
-curated catalog of agent skills.
-<!-- TODO: takeaway -->
-
 **AWS infrastructure as code: A year in review (DVT202).** What's new in CloudFormation and
 the CDK, plus Macquarie Group on validating CloudFormation against policy guardrails and
 using an AI risk agent to speed up security review.
 <!-- TODO: takeaway -->
+
+!!! note "The one I missed"
+    I also wanted to attend *AI Didn't Wait for Security: Now What?* (COM401), with Ran Isenberg
+    and Stav Ochakovski, on governing agentic AI with a central MCP broker on Amazon Bedrock
+    AgentCore. It ran at the same time as DVT202 at a different venue, and given the travel
+    time and queues there was no way to see both. At KubeCon or OSS I could have caught the
+    first half of one talk and walked over to the other.
 
 **Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS:
 control plane hardening, least-privilege RBAC, pod security standards, supply chain
