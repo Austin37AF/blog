@@ -208,7 +208,8 @@ Wynn/Encore and Caesars Forum.
 infrastructure and inference, data, agent platforms, and the agents AWS is building itself,
 with customer stories and new announcements. The keynote is re:Invent's big set piece, and
 it's clear there's a lot of cool stuff in development at AWS. For me, though, the
-announcement with the biggest impact was Amazon Ergo, covered above.
+announcement with the biggest impact was Amazon Ergo, covered above. The full keynote is
+[on YouTube](https://www.youtube.com/watch?v=Q4zmoZfJdEs).
 
 **AI SRE (AIM234-S).** A ResolveAI-sponsored session with engineering leaders from SAP and
 Cisco on trusting an AI SRE with every alert and ticket, not just the ones that reach a
