@@ -157,8 +157,9 @@ blast radius, and EKS already hardens the control plane for you. My notes, layer
 
 **Reduce LLM inference costs up to 80% with Valkey (OPN405-R).** How KV caching reuses
 intermediate states across prompts, with Valkey as the datastore, LMCache for KV reuse, and
-llm-d for cache-aware routing.
-<!-- TODO: takeaway -->
+llm-d for cache-aware routing. I'm a huge fan of Valkey, so this one was personally
+interesting. I learned a lot about how LLMs work on the memory side, and how you can offload
+the KV cache to Valkey as an L2 tier in addition to NVMe.
 
 **The future of Kubernetes on AWS (CON201).** EKS product leadership on where EKS is going,
 including building and orchestrating agents on Kubernetes, in the cloud, on premises, and at
