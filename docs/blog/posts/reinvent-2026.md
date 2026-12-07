@@ -92,9 +92,27 @@ partway through the day.
 | 16:30 | The future of Kubernetes on AWS | CON201 | Breakout | 200 | Caesars Forum, Forum 120 |
 
 **Dealing with Terraform/IaC/Compliance in AI-era (COM354).** A community meetup on how
-Terraform work changes when you combine it with AI for day-to-day DevOps/SRE tasks: what
-works, what doesn't, and what's getting harder.
-<!-- TODO: takeaway -->
+Terraform work changes when you combine it with AI for day-to-day DevOps/SRE tasks. It wasn't
+recorded, which is a shame, because it was a good discussion about the tools and methods you
+can use to secure infrastructure as code when much of it is AI-generated. What I wrote down:
+
+- **[Anton Babenko](https://antonbabenko.com/)** and his
+  **[Terraform Weekly](https://weekly.tf/)** newsletter, a weekly roundup of the Terraform
+  ecosystem.
+- **[terraform-skill](https://github.com/antonbabenko/terraform-skill)**, an agent skill for
+  Terraform and OpenTofu best practices: testing, module structure, CI/CD, and security
+  scanning with tools like Trivy and Checkov.
+- **[modules.tf](https://modules.tf/)**, agent skills plus a deterministic CLI that
+  [review Terraform module pull requests](https://antonbabenko.com/modules-tf-now-reviews-terraform-module-pull-requests/)
+  against written rules and list every check they couldn't run.
+- **Negative testing:** prove that things your specifications, compliance, and security
+  requirements forbid *can't* be created, instead of only testing that the intended resources
+  can.
+- **[Agent Toolkit for AWS](https://github.com/aws/agent-toolkit-for-aws)**, AWS's official
+  MCP servers, skills, and plugins for AI agents that build on AWS.
+- **[Deliberation](https://usedeliberation.com/)**, an MCP server and agent plugin that has
+  several models review the same plan independently and reports one verdict, keeping the
+  disagreements visible.
 
 **AWS infrastructure as code: A year in review (DVT202).** What's new in CloudFormation and
 the CDK, plus Macquarie Group on validating CloudFormation against policy guardrails and
