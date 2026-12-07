@@ -85,7 +85,7 @@ it never got repetitive.
 | Time between sessions | ~30 min between venues, plus a 30–60 min queue without a reservation | 5–10 min walk | 5–10 min walk |
 | Room capacity | Small rooms; few reservations, long standby queues | Rooms sized for large crowds | Rooms sized for large crowds |
 | Realistic pace | One session every other hour | Back-to-back sessions | Back-to-back sessions |
-| Talks feel like | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+| Technical depth | Mostly AWS tooling; usually higher-level | Deep, in-the-weeds talks | Deep, in-the-weeds talks |
 | Expo hall | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
 | Community vibe | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
 | Best for | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
@@ -103,7 +103,9 @@ topic. You plan around travel time and queues, and you get through fewer session
 
 ### Technical depth
 
-<!-- TODO: where you learned the most hands-on stuff -->
+This is an AWS conference, so it's no surprise that most discussions are about AWS tooling.
+Even so, most of the talks I watched didn't get as deep into the weeds as a typical talk at
+KubeCon or Open Source Summit.
 
 ## Would I go again?
 
