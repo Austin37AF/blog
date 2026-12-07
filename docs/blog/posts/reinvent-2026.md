@@ -120,11 +120,40 @@ using an AI risk agent to speed up security review. Honestly, this one was fille
 actually wanted to see at 11:30 had no space left, so I sat in on this one instead. That's
 re:Invent's room sizing in action.
 
-**Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS:
-control plane hardening, least-privilege RBAC, pod security standards, supply chain
-security, network segmentation, and runtime threat detection, for both EKS Auto Mode and
-self-managed clusters.
-<!-- TODO: takeaway -->
+**Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS,
+for both EKS Auto Mode and self-managed clusters. This may have been the best talk of the
+conference. The core message: no single control is enough. Layers compound and shrink the
+blast radius, and EKS already hardens the control plane for you. My notes, layer by layer:
+
+- **Cluster access.** Use access entries for human and CI/CD access, mapped to cluster
+  RBAC. Access entries replace the old `aws-auth` ConfigMap. Have a break-glass path ready
+  for firefighting.
+- **Workload access.** Use EKS Pod Identity with IAM roles: one pod, one role, minimal
+  permissions.
+- **Software supply chain: build, scan, sign.** Scan images with Amazon Inspector, sign them
+  with AWS Signer, use ECR pull-through cache and lifecycle policies, and pin images by
+  digest (SHA). An admission controller like Kyverno can enforce that only signed images
+  run.
+- **Network.** By default the Kubernetes network is flat, so everything can talk to
+  everything. Network policies, supported natively by the VPC CNI, lock down east-west
+  traffic per namespace. Best practice is default deny with explicit allows, plus admin-level
+  policies for cluster-wide agents like CrowdStrike sensors.
+- **Secrets.** Kubernetes Secrets aren't secure by default: anyone with read access can get
+  the value. The Secrets Store CSI driver with AWS Secrets Manager mounts secrets straight
+  into a pod volume instead. External Secrets is another option.
+- **Policy and runtime.** Pod Security Standards and Pod Security Admission (PSS/PSA),
+  ValidatingAdmissionPolicy and MutatingAdmissionPolicy (VAP/MAP), policy as code with
+  Kyverno, and runtime threat detection.
+- **Multi-tenancy, from soft to hard isolation:**
+    1. Namespaces (soft isolation)
+    2. Dedicated node pools or node groups
+    3. Sandboxes (micro VMs), which slice instances into small, fully isolated pieces where
+       each pod gets its own micro VM
+    4. Dedicated clusters (hard isolation)
+
+    Standard EKS provides scripts for Nitro sandboxes. Otherwise, Auto Mode is the easy path.
+- **Auto Mode vs. standard mode.** Auto Mode can cut down on security patching, a bit like
+  GKE's auto-update systems. The drawback is workloads that need elevated access.
 
 **Reduce LLM inference costs up to 80% with Valkey (OPN405-R).** How KV caching reuses
 intermediate states across prompts, with Valkey as the datastore, LMCache for KV reuse, and
