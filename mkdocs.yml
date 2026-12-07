@@ -1,6 +1,6 @@
 site_name: Austin Mills
 site_description: Notes on infrastructure, Kubernetes, Nix, and conferences.
-site_url: https://austin37af.github.io/blog/
+site_url: https://blog.cyborgcomputing.net/
 repo_url: https://github.com/Austin37AF/blog
 repo_name: Austin37AF/blog
 edit_uri: edit/main/docs/
