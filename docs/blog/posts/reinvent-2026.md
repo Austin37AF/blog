@@ -262,7 +262,7 @@ colleagues.
 | Room capacity | Small rooms; few reservations, long standby queues | Rooms sized for large crowds | Rooms sized for large crowds |
 | Realistic pace | One session every other hour | Back-to-back sessions | Back-to-back sessions |
 | Technical depth | Mostly AWS tooling; usually higher-level | Deep, in-the-weeds talks | Deep, in-the-weeds talks |
-| Expo hall | Salesy but still great; hard to fit in around the travel between venues | Salesy but still great | Salesy but still great |
+| Expo hall | Salesy but still great; hard to fit in around the travel between venues | Salesy but still great | Small and not very salesy; not really the focus |
 | Community vibe | Great | Great | Great |
 | Best for | Networking with AWS account teams and colleagues; catching up on new AWS releases and tooling | Deep, technical cloud native discussions | A smaller, more intimate event with close access to speakers and the Linux Foundation; security talks at the OpenSSF event |
 
@@ -275,8 +275,9 @@ topic. You plan around travel time and queues, and you get through fewer session
 
 ### Vendor event vs. community events
 
-Vendors are obviously very salesy while you're there, but that's just as true at KubeCon
-and Open Source Summit, and all three expo halls were still great. The community vibe was great at re:Invent too; nothing stood out as
+Vendors are obviously very salesy while you're there, but that's just as true at KubeCon,
+and both expo halls were still great. Open Source Summit was the exception: its expo hall was
+small, not very salesy, and not really the focus of the event. The community vibe was great at re:Invent too; nothing stood out as
 different.
 
 ### Technical depth
