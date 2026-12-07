@@ -35,6 +35,10 @@ can reach the rest of the event venues.
 I flew in on Sunday and picked up my badge **right at the airport**, which is a great touch.
 You land, grab your badge, and head to your hotel with registration already out of the way.
 
+Swag pickup came with a live DJ, and this is exactly how I felt walking through it:
+
+![Dancing in a dimly lit club](images/reinvent-2026/swag-pickup.gif){ loading=lazy }
+
 ## Getting around: the Strip is bigger than it looks
 
 Monday was the first day of sessions, and I learned my first lesson before 9 AM. I badly
@@ -331,12 +335,21 @@ The parties were less sales-pitchy than I expected.
 - **Tuesday:** Topgolf with Datadog, where I met our Datadog account manager, who's
   fantastic and always available to help. From there we headed to Brooklyn Bowl for
   Datadog's big event, with Billie Joe Armstrong playing live covers. A really awesome night.
+
+  ![Billie Joe Armstrong playing live at Brooklyn Bowl](images/reinvent-2026/brooklyn-bowl.jpg){ loading=lazy }
+
 - **Wednesday:** A team dinner with some colleagues, then an event with the AWS account team,
   which was another chance to meet colleagues I hadn't crossed paths with yet. We also got
   free cowboy hats! Later we went to Omnia, where Nelly was playing. The place was packed, so
   I left early to rest up for the last day of talks.
+
+  ![The free cowboy hat](images/reinvent-2026/cowboy-hat.jpg){ loading=lazy width="400" }
+  ![AREA15 on Wednesday night](images/reinvent-2026/area15.jpg){ loading=lazy }
+
 - **Thursday:** re:Play, AWS's big show at Allegiant Stadium, with Calvin Harris. It was a
   lot of fun, and another night hanging out with the AWS account team and colleagues.
+
+  ![Calvin Harris at re:Play in Allegiant Stadium](images/reinvent-2026/replay-allegiant.jpg){ loading=lazy }
 
 These were fantastic events, but the real highlight of every one was spending time with
 colleagues.
