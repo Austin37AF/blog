@@ -230,19 +230,25 @@ Palace.
 **EKS for on-premises and edge (HMC404).** Running EKS across AWS Regions, Local Zones, and
 Outposts with one consistent experience and a unified control plane, for low latency and data
 residency, with design patterns that follow the Well-Architected Framework.
+A really cool talk, especially the Outposts parts, and it left me with some questions I want
+to research.
 
 **Shared cost allocation (COP365-R).** Attributing shared S3, EKS, and network costs to the
 business units that drive them, using Split Cost Allocation Data, Flexible Cost Allocation,
 Cost Categories, and Data Exports for showback and chargeback.
+Insightful too: you can bill down to the pod and namespace level, which is neat.
 
 **Valkey caching (DAT427).** What's new in open source Valkey and ElastiCache: full-text and
 hybrid search, a memory-efficient B-tree that can double leaderboard performance, a new
 replication design that cuts replication memory overhead by up to 50%, and how ElastiCache
 patches its fleet while serving workloads like Prime Day's trillion requests per minute.
+This one was amazing. The Valkey team is doing great work, and it was another genuinely deep
+technical talk. Leave it to Valkey to ship a badass update.
 
 **EKS deployment strategies (CON402-R1).** CI/CD pipelines, IaC with Terraform and the CDK,
 and GitOps with Argo CD on EKS, plus the fully managed EKS Capabilities, and how to pick and
 combine them based on team structure and skills.
+Some neat deployment strategies, and a quality talk on these topics overall.
 
 ### My Thursday sessions
 
@@ -335,8 +341,8 @@ different.
 
 This is an AWS conference, so it's no surprise that most discussions are about AWS tooling.
 Even so, most of the talks I watched didn't get as deep into the weeds as a typical talk at
-KubeCon or Open Source Summit. The big exception was the EKS layered security chalk talk
-(CON305-R).
+KubeCon or Open Source Summit. The big exceptions were the EKS layered security chalk talk
+(CON305-R) and the Valkey caching breakout (DAT427).
 
 ## Would I go again?
 
