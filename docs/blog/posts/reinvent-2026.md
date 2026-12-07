@@ -197,19 +197,23 @@ Wynn/Encore and Caesars Forum.
 
 **CEO Keynote (KEY002).** Matt Garman's 135-minute keynote on AWS in the agentic era: AI
 infrastructure and inference, data, agent platforms, and the agents AWS is building itself,
-with customer stories and new announcements.
+with customer stories and new announcements. There's a lot of cool stuff in development at
+AWS, but in my opinion the biggest announcement was Amazon Ergo.
 
 **AI SRE (AIM234-S).** A ResolveAI-sponsored session with engineering leaders from SAP and
 Cisco on trusting an AI SRE with every alert and ticket, not just the ones that reach a
-person, and how a pilot turned into an AI-led reliability program.
+person, and how a pilot turned into an AI-led reliability program. This was another one that just
+felt AI vibey. Unfortunate, but I should have known from the title.
 
 **Multiplayer game launches (IND316-R).** Architecture guidance and lessons learned from AWS
-helping hundreds of studios, from indie to AAA, launch multiplayer games at scale.
+helping hundreds of studios, from indie to AAA, launch multiplayer games at scale. I went as filler, but it turned out to be really cool,
+with some interesting ways to architect the infrastructure for a game launch.
 
 **AI governance with John Deere (AIM391-SC2).** AWS Responsible AI practices across the AI
 development lifecycle, and how John Deere automated AI risk management with AI Risk
 Intelligence (AIRI): static checks at the code and documentation level, dynamic checks on
-APIs and traces, and over 30% less time spent on assessments.
+APIs and traces, and over 30% less time spent on assessments. Super cool talk, and really informative about
+the trials and tribulations manufacturing companies go through with AI.
 
 ### My Wednesday sessions
 
