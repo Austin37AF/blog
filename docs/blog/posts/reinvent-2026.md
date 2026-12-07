@@ -352,7 +352,7 @@ The parties were less sales-pitchy than I expected.
   ![Calvin Harris at re:Play in Allegiant Stadium](images/reinvent-2026/replay-allegiant.jpg){ loading=lazy }
 
 The headliners were great, but the people made the nights. Hanging out with my colleagues
-was the best part of every one.
+was the best part.
 
 ## Comparing the three
 
