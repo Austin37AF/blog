@@ -184,6 +184,23 @@ Datadog chat and the SA conversation were fantastic, and we have follow-ups plan
 with them, see what each team is doing, and compare their practices with ours was an awesome
 experience.
 
+### The parties
+
+The parties were less sales-pitchy than I expected.
+
+- **Tuesday:** Topgolf with Datadog, where I met our Datadog account manager. He's fantastic
+  and always available to help. After that we went to Brooklyn Bowl for Datadog's big event,
+  with Billie Joe Armstrong playing live covers. A really awesome night.
+- **Wednesday:** A team dinner with some colleagues, then an event with the AWS account
+  team. It was another chance to meet colleagues I hadn't crossed paths with earlier in the
+  week, and we got free cowboy hats. Later was Omnia, where Nelly was playing. The place was
+  packed, and I left early to rest up for the next day of talks.
+- **Thursday:** re:Play, AWS's big show at Allegiant Stadium, with Calvin Harris. Lots of
+  fun, and another night hanging out with the AWS account team and colleagues.
+
+These were fantastic events, but the highlight of every one of them was the time with
+colleagues.
+
 ## Comparing the three
 
 | | re:Invent | KubeCon + CloudNativeCon | Open Source Summit |
