@@ -67,9 +67,54 @@ it never got repetitive.
 
 <!-- TODO: 2-4 launches/announcements and why they matter for your work -->
 
-### Sessions worth watching
+### My Monday sessions
 
-<!-- TODO: favorite sessions (title, code, one line on why) -->
+Here's what my first day (Monday, November 30) looked like. Notice the pacing: roughly one
+session every 90 minutes to two hours, and a move from the Wynn/Encore to Caesars Forum
+partway through the day.
+
+| Time (PST) | Session | ID | Type | Level | Venue |
+|---|---|---|---|---|---|
+| 10:00 | Dealing with Terraform/IaC/Compliance in AI-era | COM354 | Meetup | 300 | Wynn/Encore, Cristal 2 |
+| 11:30 | AI Didn't Wait for Security: Now What? | COM401 | Breakout | 400 | Wynn/Encore, Encore Ballroom 5 |
+| 11:30 | AWS infrastructure as code: A year in review | DVT202 | Breakout | 200 | Caesars Forum, Forum 120 |
+| 13:00 | Layered security for Amazon EKS: Patterns that scale | CON305-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
+| 14:30 | Reduce LLM inference costs up to 80% through caching with Valkey | OPN405-R | Chalk talk | 400 | Caesars Forum, Academy 417 |
+| 16:30 | The future of Kubernetes on AWS | CON201 | Breakout | 200 | Caesars Forum, Forum 120 |
+
+<!-- TODO: COM401 and DVT202 overlap at 11:30; confirm which one (or both) -->
+
+**Dealing with Terraform/IaC/Compliance in AI-era (COM354).** A community meetup on how
+Terraform work changes when you combine it with AI for day-to-day DevOps/SRE tasks: what
+works, what doesn't, and what's getting harder.
+<!-- TODO: takeaway -->
+
+**AI Didn't Wait for Security: Now What? (COM401).** Ran Isenberg and Stav Ochakovski on
+governing agentic AI that developers already use: a central MCP broker built on Amazon
+Bedrock AgentCore Gateway and Runtime, identity and permissions for agent requests, and a
+curated catalog of agent skills.
+<!-- TODO: takeaway -->
+
+**AWS infrastructure as code: A year in review (DVT202).** What's new in CloudFormation and
+the CDK, plus Macquarie Group on validating CloudFormation against policy guardrails and
+using an AI risk agent to speed up security review.
+<!-- TODO: takeaway -->
+
+**Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS:
+control plane hardening, least-privilege RBAC, pod security standards, supply chain
+security, network segmentation, and runtime threat detection, for both EKS Auto Mode and
+self-managed clusters.
+<!-- TODO: takeaway -->
+
+**Reduce LLM inference costs up to 80% with Valkey (OPN405-R).** How KV caching reuses
+intermediate states across prompts, with Valkey as the datastore, LMCache for KV reuse, and
+llm-d for cache-aware routing.
+<!-- TODO: takeaway -->
+
+**The future of Kubernetes on AWS (CON201).** EKS product leadership on where EKS is going,
+including building and orchestrating agents on Kubernetes, in the cloud, on premises, and at
+the edge.
+<!-- TODO: takeaway -->
 
 ### The hallway track
 
