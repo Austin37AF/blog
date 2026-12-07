@@ -8,7 +8,6 @@ tags:
   - reinvent
   - kubecon
   - open-source-summit
-draft: true
 ---
 
 # re:Invent 2026: How It Stacks Up Against KubeCon and Open Source Summit
@@ -74,7 +73,17 @@ it never got repetitive.
 
 ### Announcements that matter to me
 
-<!-- TODO: 2-4 launches/announcements and why they matter for your work -->
+Only one re:Invent announcement really stood out to me, and it was AWESOME:
+**[Amazon Ergo](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/)**,
+Amazon's new **open weight** foundation model for software engineering and agentic AI
+workflows. It's available on Amazon Bedrock, and you can fine-tune it with your own data on
+SageMaker AI. An open weight model from AWS is a game changer.
+
+The other launch I was excited about actually came a few weeks earlier, at KubeCon:
+**[AWS Nitro Sandboxes for Amazon EKS](https://aws.amazon.com/blogs/containers/aws-nitro-sandboxes-hardware-enforced-workload-isolation-on-amazon-eks/)**.
+Nitro Sandboxes give each pod its own hardware-enforced VM boundary, built on the Nitro
+System. On EKS Auto Mode it's a one-line change to the pod spec. It came up again in the EKS
+security chalk talk below.
 
 ### My Monday sessions
 
