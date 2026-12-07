@@ -219,7 +219,7 @@ colleagues.
 | Technical depth | Mostly AWS tooling; usually higher-level | Deep, in-the-weeds talks | Deep, in-the-weeds talks |
 | Expo hall | Great, but hard to fit in around the travel between venues | Salesy, like any expo | Salesy, like any expo |
 | Community vibe | Great | Great | Great |
-| Best for | Networking with AWS account teams and colleagues; catching up on new AWS releases and tooling | Deep, technical cloud native discussions | <!-- TODO --> |
+| Best for | Networking with AWS account teams and colleagues; catching up on new AWS releases and tooling | Deep, technical cloud native discussions | A smaller, more intimate event with close access to speakers and the Linux Foundation; security talks at the OpenSSF event |
 
 ### Logistics: one building vs. a whole city strip
 
@@ -246,3 +246,8 @@ Absolutely, if what I want is time to network with AWS account reps and colleagu
 picking up new AWS releases and tooling. re:Invent is great for that.
 
 If I'm after much more technical cloud native discussions, though, I'd pick KubeCon.
+
+Open Source Summit has its own appeal. It's a much smaller event than the other two, which
+makes it far more intimate: you get closer to the speakers and the Linux Foundation folks.
+It also ended with the OpenSSF event, which was entirely security talks. Security is my
+favorite topic, so that alone makes it worth the trip.
