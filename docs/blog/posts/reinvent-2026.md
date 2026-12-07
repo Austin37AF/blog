@@ -42,6 +42,16 @@ strip. Some things I learned the hard way:
   they fill up fast.
 - So in practice you can do about **one session every other hour**, not back to back.
 
+### Reservations and queues
+
+This may just come with the size of the event and the number of attendees, but the seat
+reservation and queuing system was poorly executed. The session rooms are small, so only a
+few people get reservations. Everyone else stands in a queue for 30 to 60 minutes to
+*maybe* get a seat.
+
+KubeCon and Open Source Summit handle this much better. Both make sure every room has more
+than enough space for a big crowd, so you can just walk in.
+
 !!! tip "If it's your first re:Invent"
     Reserve seats for the sessions you really care about. Try to group your day by venue
     so you're not crossing the strip between sessions.
@@ -73,6 +83,7 @@ it never got repetitive.
 | Focus | AWS products and launches | Kubernetes and cloud native projects | Linux and open source broadly |
 | Venue layout | Several event centers across the Las Vegas strip | One convention center | One convention center |
 | Time between sessions | ~30 min between venues, plus a 30–60 min queue without a reservation | 5–10 min walk | 5–10 min walk |
+| Room capacity | Small rooms; few reservations, long standby queues | Rooms sized for large crowds | Rooms sized for large crowds |
 | Realistic pace | One session every other hour | Back-to-back sessions | Back-to-back sessions |
 | Talks feel like | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
 | Expo hall | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
