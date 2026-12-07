@@ -116,8 +116,9 @@ can use to secure infrastructure as code when much of it is AI-generated. What I
 
 **AWS infrastructure as code: A year in review (DVT202).** What's new in CloudFormation and
 the CDK, plus Macquarie Group on validating CloudFormation against policy guardrails and
-using an AI risk agent to speed up security review.
-<!-- TODO: takeaway -->
+using an AI risk agent to speed up security review. Honestly, this one was filler: the talk I
+actually wanted to see at 11:30 had no space left, so I sat in on this one instead. That's
+re:Invent's room sizing in action.
 
 **Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS:
 control plane hardening, least-privilege RBAC, pod security standards, supply chain
