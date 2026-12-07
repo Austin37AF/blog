@@ -351,8 +351,8 @@ The parties were less sales-pitchy than I expected.
 
   ![Calvin Harris at re:Play in Allegiant Stadium](images/reinvent-2026/replay-allegiant.jpg){ loading=lazy }
 
-These were fantastic events, but the real highlight of every one was spending time with
-colleagues.
+The headliners were great, but the people made the nights. Hanging out with my colleagues
+was the best part of every one.
 
 ## Comparing the three
 
