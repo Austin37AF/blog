@@ -252,7 +252,8 @@ Some neat deployment strategies, and a quality talk on these topics overall.
 
 ### My Thursday sessions
 
-Thursday (December 3) was two security breakouts, at the Wynn/Encore and Caesars Forum.
+Thursday (December 3) was two security breakouts, at the Wynn/Encore and Caesars Forum. It
+was a pretty slow day for talks: it was the last day, and everything was winding down.
 
 | Time (PST) | Session | ID | Type | Level | Venue |
 |---|---|---|---|---|---|
@@ -263,10 +264,17 @@ Thursday (December 3) was two security breakouts, at the Wynn/Encore and Caesars
 engine on how the team builds security models at scale, using distillation and reinforcement
 learning to keep detection cost-efficient and telling normal from anomalous behavior without
 training on customer data.
+I picked this one because Monday's EKS security chalk talk (CON305-R) had runtime threat
+detection as one of its layers, and I left curious about GuardDuty. This was the follow-up I
+wanted: a level 500 talk, the highest level at re:Invent, from the people who build the
+detection engine, explaining how the models work rather than how to click through the
+console.
 
 **S3 security (STG413).** A layered security framework for S3: perimeter controls against
 public exposure, identity and attribute-based access across accounts, encryption options for
 compliance, and monitoring that keeps validating your posture.
+Another filler talk, but there were interesting things here for S3 that I expect to put to
+use at some point.
 
 ### The hallway track
 
