@@ -163,8 +163,8 @@ the KV cache to Valkey as an L2 tier in addition to NVMe.
 
 **The future of Kubernetes on AWS (CON201).** EKS product leadership on where EKS is going,
 including building and orchestrating agents on Kubernetes, in the cloud, on premises, and at
-the edge.
-<!-- TODO: takeaway -->
+the edge. Let's be honest: this one felt like an AI vibe chat, and I didn't get anything
+out of it.
 
 ### The hallway track
 
