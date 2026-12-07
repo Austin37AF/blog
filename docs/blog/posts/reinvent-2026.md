@@ -338,9 +338,9 @@ The parties were less sales-pitchy than I expected.
 
   ![Billie Joe Armstrong playing live at Brooklyn Bowl](images/reinvent-2026/brooklyn-bowl.jpg){ loading=lazy }
 
-- **Wednesday:** A team dinner with some colleagues, then an event with the AWS account team,
-  which was another chance to meet colleagues I hadn't crossed paths with yet. We also got
-  free cowboy hats! Later we went to Omnia, where Nelly was playing. The place was packed, so
+- **Wednesday:** A team dinner with some colleagues, then an event with the AWS account team
+  at AREA15, which was another chance to meet colleagues I hadn't crossed paths with yet. It's
+  also where we got free cowboy hats! Later we went to Omnia, where Nelly was playing. The place was packed, so
   I left early to rest up for the last day of talks.
 
   ![The free cowboy hat](images/reinvent-2026/cowboy-hat.jpg){ loading=lazy width="400" }
