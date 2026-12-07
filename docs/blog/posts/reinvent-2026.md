@@ -14,8 +14,15 @@ tags:
 
 I just got back from AWS re:Invent 2026 in Las Vegas. It was my first time attending, so I
 had no idea what to expect. Overall it was a good event, but it works very differently
-from the conferences I'm used to, KubeCon and Open Source Summit, and that difference
-shaped my whole week.
+from the conferences I'm used to, KubeCon (Salt Lake City, 2024) and Open Source Summit
+(Denver, 2025), and that difference shaped my whole week.
+
+!!! abstract "TL;DR"
+    - **re:Invent:** best for networking with AWS account teams and colleagues and catching
+      up on AWS launches. Plan around 30-minute walks and long queues.
+    - **KubeCon:** best for deep, technical cloud native talks, back to back under one roof.
+    - **Open Source Summit:** smaller and more intimate, and the OpenSSF security track is
+      a highlight.
 
 <!-- more -->
 
@@ -77,7 +84,8 @@ Only one re:Invent announcement really stood out to me, and it was AWESOME:
 **[Amazon Ergo](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-ergo-open-weight-foundation-model-amazon-bedrock/)**,
 Amazon's new **open weight** foundation model for software engineering and agentic AI
 workflows. It's available on Amazon Bedrock, and you can fine-tune it with your own data on
-SageMaker AI. An open weight model from AWS is a game changer.
+SageMaker AI. Because the weights are open, you can also self-host it, the same way people
+run Kimi or Qwen. An open weight model from AWS is a game changer.
 
 The other launch I was excited about actually came a few weeks earlier, at KubeCon:
 **[AWS Nitro Sandboxes for Amazon EKS](https://aws.amazon.com/blogs/containers/aws-nitro-sandboxes-hardware-enforced-workload-isolation-on-amazon-eks/)**.
@@ -131,7 +139,7 @@ re:Invent's room sizing in action.
 
 **Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS,
 for both EKS Auto Mode and self-managed clusters. This may have been the best talk of the
-conference. The core message: no single control is enough. Layers compound and shrink the
+conference, and the exception to my complaint about technical depth. The core message: no single control is enough. Layers compound and shrink the
 blast radius, and EKS already hardens the control plane for you. My notes, layer by layer:
 
 - **Cluster access.** Use access entries for human and CI/CD access, mapped to cluster
@@ -175,6 +183,34 @@ including building and orchestrating agents on Kubernetes, in the cloud, on prem
 the edge. Let's be honest: this one felt like an AI vibe chat, and I didn't get anything
 out of it.
 
+### My Tuesday sessions
+
+Tuesday (December 1) started with the CEO keynote at the Venetian, then back to the
+Wynn/Encore and Caesars Forum.
+
+| Time (PST) | Session | ID | Type | Level | Venue |
+|---|---|---|---|---|---|
+| 08:30 | CEO Keynote with Matt Garman | KEY002 | Keynote | – | Venetian, Ballroom E |
+| 12:00 | Machines on-call for humans: how enterprises are transforming reliability with AI SRE (sponsored by ResolveAI) | AIM234-S | Breakout (sponsored) | 200 | Wynn/Encore, Cristal 2 |
+| 13:00 | Best Practices for Successful Multiplayer Game Launches | IND316-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
+| 16:30 | Automate AI governance and risk management with John Deere | AIM391-SC2 | Breakout (simulcast) | – | Caesars Forum, Forum 120 |
+
+**CEO Keynote (KEY002).** Matt Garman's 135-minute keynote on AWS in the agentic era: AI
+infrastructure and inference, data, agent platforms, and the agents AWS is building itself,
+with customer stories and new announcements.
+
+**AI SRE (AIM234-S).** A ResolveAI-sponsored session with engineering leaders from SAP and
+Cisco on trusting an AI SRE with every alert and ticket, not just the ones that reach a
+person, and how a pilot turned into an AI-led reliability program.
+
+**Multiplayer game launches (IND316-R).** Architecture guidance and lessons learned from AWS
+helping hundreds of studios, from indie to AAA, launch multiplayer games at scale.
+
+**AI governance with John Deere (AIM391-SC2).** AWS Responsible AI practices across the AI
+development lifecycle, and how John Deere automated AI risk management with AI Risk
+Intelligence (AIRI): static checks at the code and documentation level, dynamic checks on
+APIs and traces, and over 30% less time spent on assessments.
+
 ### The hallway track
 
 Some of the best parts of the week happened outside the session rooms.
@@ -217,7 +253,7 @@ colleagues.
 
 ## Comparing the three
 
-| | re:Invent | KubeCon + CloudNativeCon | Open Source Summit |
+| | re:Invent 2026 (Las Vegas) | KubeCon + CloudNativeCon NA 2024 (Salt Lake City) | Open Source Summit NA 2025 (Denver) |
 |---|---|---|---|
 | Organizer | AWS | CNCF / Linux Foundation | Linux Foundation |
 | Focus | AWS products and launches | Kubernetes and cloud native projects | Linux and open source broadly |
@@ -226,7 +262,7 @@ colleagues.
 | Room capacity | Small rooms; few reservations, long standby queues | Rooms sized for large crowds | Rooms sized for large crowds |
 | Realistic pace | One session every other hour | Back-to-back sessions | Back-to-back sessions |
 | Technical depth | Mostly AWS tooling; usually higher-level | Deep, in-the-weeds talks | Deep, in-the-weeds talks |
-| Expo hall | Great, but hard to fit in around the travel between venues | Salesy, like any expo | Salesy, like any expo |
+| Expo hall | Salesy but still great; hard to fit in around the travel between venues | Salesy but still great | Salesy but still great |
 | Community vibe | Great | Great | Great |
 | Best for | Networking with AWS account teams and colleagues; catching up on new AWS releases and tooling | Deep, technical cloud native discussions | A smaller, more intimate event with close access to speakers and the Linux Foundation; security talks at the OpenSSF event |
 
@@ -240,14 +276,15 @@ topic. You plan around travel time and queues, and you get through fewer session
 ### Vendor event vs. community events
 
 Vendors are obviously very salesy while you're there, but that's just as true at KubeCon
-and Open Source Summit. The community vibe was great at re:Invent too; nothing stood out as
+and Open Source Summit, and all three expo halls were still great. The community vibe was great at re:Invent too; nothing stood out as
 different.
 
 ### Technical depth
 
 This is an AWS conference, so it's no surprise that most discussions are about AWS tooling.
 Even so, most of the talks I watched didn't get as deep into the weeds as a typical talk at
-KubeCon or Open Source Summit.
+KubeCon or Open Source Summit. The big exception was the EKS layered security chalk talk
+(CON305-R).
 
 ## Would I go again?
 
