@@ -185,15 +185,14 @@ out of it.
 
 ### My Tuesday sessions
 
-Tuesday (December 1) started with the CEO keynote at the Venetian, then sessions at the
-Wynn/Encore, Caesars Forum, and Caesars Palace.
+Tuesday (December 1) started with the CEO keynote at the Venetian, then back to the
+Wynn/Encore and Caesars Forum.
 
 | Time (PST) | Session | ID | Type | Level | Venue |
 |---|---|---|---|---|---|
 | 08:30 | CEO Keynote with Matt Garman | KEY002 | Keynote | – | Venetian, Ballroom E |
 | 12:00 | Machines on-call for humans: how enterprises are transforming reliability with AI SRE (sponsored by ResolveAI) | AIM234-S | Breakout (sponsored) | 200 | Wynn/Encore, Cristal 2 |
 | 13:00 | Best Practices for Successful Multiplayer Game Launches | IND316-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
-| 16:00 | 3 a.m. and Already Fixed: How PagerDuty's SRE Agent Is Rewriting Incident Response (sponsored by PagerDuty) | AIM237-S-SC2 | Breakout (sponsored, simulcast) | – | Caesars Palace, Octavius 4 |
 | 16:30 | Automate AI governance and risk management with John Deere | AIM391-SC2 | Breakout (simulcast) | – | Caesars Forum, Forum 120 |
 
 **CEO Keynote (KEY002).** Matt Garman's 135-minute keynote on AWS in the agentic era: AI
@@ -206,10 +205,6 @@ person, and how a pilot turned into an AI-led reliability program.
 
 **Multiplayer game launches (IND316-R).** Architecture guidance and lessons learned from AWS
 helping hundreds of studios, from indie to AAA, launch multiplayer games at scale.
-
-**PagerDuty's SRE Agent (AIM237-S-SC2).** A PagerDuty-sponsored session on autonomous
-incident response: an SRE agent that investigates before a human is paged and proposes fixes
-you approve, plus PD Labs and the new SRE Workbench (early access).
 
 **AI governance with John Deere (AIM391-SC2).** AWS Responsible AI practices across the AI
 development lifecycle, and how John Deere automated AI risk management with AI Risk
