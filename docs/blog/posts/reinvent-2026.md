@@ -101,13 +101,6 @@ the CDK, plus Macquarie Group on validating CloudFormation against policy guardr
 using an AI risk agent to speed up security review.
 <!-- TODO: takeaway -->
 
-!!! note "The one I missed"
-    I also wanted to attend *AI Didn't Wait for Security: Now What?* (COM401), with Ran Isenberg
-    and Stav Ochakovski, on governing agentic AI with a central MCP broker on Amazon Bedrock
-    AgentCore. It ran at the same time as DVT202 at a different venue, and given the travel
-    time and queues there was no way to see both. At KubeCon or OSS I could have caught the
-    first half of one talk and walked over to the other.
-
 **Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS:
 control plane hardening, least-privilege RBAC, pod security standards, supply chain
 security, network segmentation, and runtime threat detection, for both EKS Auto Mode and
