@@ -109,9 +109,11 @@ partway through the day.
 | 16:30 | The future of Kubernetes on AWS | CON201 | Breakout | 200 | Caesars Forum, Forum 120 |
 
 **Dealing with Terraform/IaC/Compliance in AI-era (COM354).** A community meetup on how
-Terraform work changes when you combine it with AI for day-to-day DevOps/SRE tasks. It wasn't
-recorded, which is a shame, because it was a good discussion about the tools and methods you
-can use to secure infrastructure as code when much of it is AI-generated. What I wrote down:
+Terraform work changes when you mix AI into day-to-day DevOps/SRE tasks. It wasn't recorded,
+which is a shame, because it was a good discussion about the tools and methods you can use to
+keep infrastructure as code secure when much of it is now AI-generated. The question has
+shifted from "how do I write this module?" to "how do I trust the module an agent just wrote
+for me?" What I wrote down:
 
 - **[Anton Babenko](https://antonbabenko.com/)** and his
   **[Terraform Weekly](https://weekly.tf/)** newsletter, a weekly roundup of the Terraform
@@ -134,13 +136,17 @@ can use to secure infrastructure as code when much of it is AI-generated. What I
 **AWS infrastructure as code: A year in review (DVT202).** What's new in CloudFormation and
 the CDK, plus Macquarie Group on validating CloudFormation against policy guardrails and
 using an AI risk agent to speed up security review. Honestly, this one was filler: the talk I
-actually wanted to see at 11:30 had no space left, so I sat in on this one instead. That's
-re:Invent's room sizing in action.
+actually wanted to see at 11:30 had no space left, so I sat in on this one instead. It's a
+good example of how re:Invent's small rooms can end up choosing your schedule for you.
 
 **Layered security for Amazon EKS (CON305-R).** A chalk talk on defense in depth for EKS,
 for both EKS Auto Mode and self-managed clusters. This may have been the best talk of the
-conference, and the exception to my complaint about technical depth. The core message: no single control is enough. Layers compound and shrink the
-blast radius, and EKS already hardens the control plane for you. My notes, layer by layer:
+conference, and the exception to my complaint about technical depth: it walked through every
+layer with concrete AWS and open source tools, from access entries to Kyverno to Nitro
+sandboxes. Security is my favorite topic, so this was right in my wheelhouse. The core
+message: no single control is enough. Layers compound and shrink the blast radius, and EKS
+already hardens the control plane for you, so the rest of the stack is up to you. My notes,
+layer by layer:
 
 - **Cluster access.** Use access entries for human and CI/CD access, mapped to cluster
   RBAC. Access entries replace the old `aws-auth` ConfigMap. Have a break-glass path ready
@@ -175,13 +181,16 @@ blast radius, and EKS already hardens the control plane for you. My notes, layer
 **Reduce LLM inference costs up to 80% with Valkey (OPN405-R).** How KV caching reuses
 intermediate states across prompts, with Valkey as the datastore, LMCache for KV reuse, and
 llm-d for cache-aware routing. I'm a huge fan of Valkey, so this one was personally
-interesting. I learned a lot about how LLMs work on the memory side, and how you can offload
-the KV cache to Valkey as an L2 tier in addition to NVMe.
+interesting. I learned a lot about how LLM inference works on the memory side: GPU memory is
+the bottleneck, and instead of recomputing the same intermediate state for every prompt, you
+can offload the KV cache to Valkey as an L2 tier alongside NVMe. It was cool to see a project
+I already love show up in the middle of the AI infrastructure stack.
 
 **The future of Kubernetes on AWS (CON201).** EKS product leadership on where EKS is going,
 including building and orchestrating agents on Kubernetes, in the cloud, on premises, and at
-the edge. Let's be honest: this one felt like an AI vibe chat, and I didn't get anything
-out of it.
+the edge. Let's be honest: this one felt like an AI vibe chat. With a title like "The future
+of Kubernetes on AWS", I expected more about Kubernetes itself and less about agents, and I
+didn't get anything out of it.
 
 ### My Tuesday sessions
 
@@ -197,23 +206,31 @@ Wynn/Encore and Caesars Forum.
 
 **CEO Keynote (KEY002).** Matt Garman's 135-minute keynote on AWS in the agentic era: AI
 infrastructure and inference, data, agent platforms, and the agents AWS is building itself,
-with customer stories and new announcements. There's a lot of cool stuff in development at
-AWS, but in my opinion the biggest announcement was Amazon Ergo.
+with customer stories and new announcements. The keynote is re:Invent's big set piece, and
+it's clear there's a lot of cool stuff in development at AWS. For me, though, the
+announcement with the biggest impact was Amazon Ergo, covered above.
 
 **AI SRE (AIM234-S).** A ResolveAI-sponsored session with engineering leaders from SAP and
 Cisco on trusting an AI SRE with every alert and ticket, not just the ones that reach a
-person, and how a pilot turned into an AI-led reliability program. This was another one that just
-felt AI vibey. Unfortunate, but I should have known from the title.
+person, and how a pilot turned into an AI-led reliability program. This was another one that
+felt AI vibey: lots of big ideas about agents owning reliability, and not much I could take
+home and use. Unfortunate, but with "Machines on-call for humans" in the title, I should have
+known.
 
 **Multiplayer game launches (IND316-R).** Architecture guidance and lessons learned from AWS
-helping hundreds of studios, from indie to AAA, launch multiplayer games at scale. I went as filler, but it turned out to be really cool,
-with some interesting ways to architect the infrastructure for a game launch.
+helping hundreds of studios, from indie to AAA, launch multiplayer games at scale. I went in
+as filler, and it turned out to be one of the most interesting talks of the day. A game
+launch is a great stress test for infrastructure: a huge wave of players on day one, and you
+only get one shot at it. There were some really cool architecture patterns for game launches
+and the infrastructure behind them.
 
 **AI governance with John Deere (AIM391-SC2).** AWS Responsible AI practices across the AI
 development lifecycle, and how John Deere automated AI risk management with AI Risk
 Intelligence (AIRI): static checks at the code and documentation level, dynamic checks on
-APIs and traces, and over 30% less time spent on assessments. Super cool talk, and really informative about
-the trials and tribulations manufacturing companies go through with AI.
+APIs and traces, and over 30% less time spent on assessments. Super cool talk! It was really
+informative about the trials and tribulations manufacturing companies go through with AI,
+and after a couple of AI vibe talks, it was refreshing to hear about governing AI in practice
+with real numbers behind it.
 
 ### My Wednesday sessions
 
@@ -229,26 +246,32 @@ Palace.
 
 **EKS for on-premises and edge (HMC404).** Running EKS across AWS Regions, Local Zones, and
 Outposts with one consistent experience and a unified control plane, for low latency and data
-residency, with design patterns that follow the Well-Architected Framework.
-A really cool talk, especially the Outposts parts, and it left me with some questions I want
-to research.
+residency, with design patterns that follow the Well-Architected Framework. A really cool
+talk, especially the Outposts content, and it made up a little for missing Monday's EKS
+Hybrid Nodes chalk talk, since both are about running EKS outside an AWS Region. I walked out
+with a list of research questions to dig into.
 
 **Shared cost allocation (COP365-R).** Attributing shared S3, EKS, and network costs to the
 business units that drive them, using Split Cost Allocation Data, Flexible Cost Allocation,
-Cost Categories, and Data Exports for showback and chargeback.
-Insightful too: you can bill down to the pod and namespace level, which is neat.
+Cost Categories, and Data Exports for showback and chargeback. This was insightful too.
+Shared clusters are notoriously hard to bill fairly, so being able to split costs down to the
+pod and namespace level is really neat.
 
 **Valkey caching (DAT427).** What's new in open source Valkey and ElastiCache: full-text and
 hybrid search, a memory-efficient B-tree that can double leaderboard performance, a new
 replication design that cuts replication memory overhead by up to 50%, and how ElastiCache
 patches its fleet while serving workloads like Prime Day's trillion requests per minute.
-This one was amazing. The Valkey team is doing great work, and it was another genuinely deep
-technical talk. Leave it to Valkey to ship a badass update.
+This one was amazing! Together with Monday's KV caching chalk talk, it made this a great week
+to be a Valkey fan. The team is doing really impressive work, and this was another genuinely
+deep technical talk, the kind I'd expect at KubeCon or Open Source Summit. Leave it to Valkey
+to ship a badass update.
 
 **EKS deployment strategies (CON402-R1).** CI/CD pipelines, IaC with Terraform and the CDK,
 and GitOps with Argo CD on EKS, plus the fully managed EKS Capabilities, and how to pick and
-combine them based on team structure and skills.
-Some neat deployment strategies, and a quality talk on these topics overall.
+combine them based on team structure and skills. Some neat deployment strategies here, and a
+quality talk on these topics overall. Instead of crowning a winner, it showed how IaC,
+CI/CD, and GitOps complement each other, which paired nicely with Monday's Terraform
+meetup.
 
 ### My Thursday sessions
 
@@ -263,18 +286,17 @@ was a pretty slow day for talks: it was the last day, and everything was winding
 **GuardDuty threat detection (SEC501).** The lead scientist behind GuardDuty's detection
 engine on how the team builds security models at scale, using distillation and reinforcement
 learning to keep detection cost-efficient and telling normal from anomalous behavior without
-training on customer data.
-I picked this one because Monday's EKS security chalk talk (CON305-R) had runtime threat
-detection as one of its layers, and I left curious about GuardDuty. This was the follow-up I
-wanted: a level 500 talk, the highest level at re:Invent, from the people who build the
-detection engine, explaining how the models work rather than how to click through the
-console.
+training on customer data. I picked this one because Monday's EKS security chalk talk
+(CON305-R) had runtime threat detection as one of its layers, and I left curious about
+GuardDuty. This was exactly the follow-up I wanted: a level 500 talk, the highest level at
+re:Invent, from the people who build the detection engine, explaining how the models actually
+work rather than how to click through the console.
 
 **S3 security (STG413).** A layered security framework for S3: perimeter controls against
 public exposure, identity and attribute-based access across accounts, encryption options for
-compliance, and monitoring that keeps validating your posture.
-Another filler talk, but there were interesting things here for S3 that I expect to put to
-use at some point.
+compliance, and monitoring that keeps validating your posture. Another filler talk, but a
+solid one. The layered approach echoed Monday's EKS security talk, and there were interesting
+things here for S3 that I expect to put to use at some point.
 
 ### The hallway track
 
