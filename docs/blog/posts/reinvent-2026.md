@@ -168,7 +168,21 @@ out of it.
 
 ### The hallway track
 
-<!-- TODO: conversations, people, expo hall, parties -->
+Some of the best parts of the week happened outside the session rooms.
+
+**Datadog.** After an infrastructure monitoring demo I had a great chat with one of the
+Datadog folks, who walked me all around the UI. Drilling down into the logs can take you
+straight to a stack trace and pull up metrics, all from the log view. Because it correlates
+that data, you get the full picture of what's happening without jumping between tools.
+
+**Dinner with our AWS account team.** On Monday evening OpenAI hosted a dinner with our
+AWS account reps. I met our new AWS account Solutions Architect, a great guy. We talked
+through some of our pain points and he pointed us at solutions to look into. Both the
+Datadog chat and the SA conversation were fantastic, and we have follow-ups planned.
+
+**Colleagues.** I met a lot of colleagues I normally wouldn't work with. Getting to network
+with them, see what each team is doing, and compare their practices with ours was an awesome
+experience.
 
 ## Comparing the three
 
