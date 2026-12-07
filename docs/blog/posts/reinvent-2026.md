@@ -32,7 +32,11 @@ land, grab your badge, and go straight to the hotel with registration already do
 ## Getting around: the strip is bigger than it looks
 
 On Monday, the first day of sessions, I badly underestimated how long it takes to get
-around the strip and missed my first session of the day.
+around the strip and missed my first session of the day: *Deep dive into networking
+architectures for Amazon EKS Hybrid Nodes* (CON410-R), an 8:30 AM chalk talk at Caesars
+Palace. It was a level 400 talk on hybrid pod networking, Cilium BGP integration with
+on-premises infrastructure, and the new EKS Hybrid Nodes gateway, exactly the kind of deep
+Kubernetes content I came for.
 
 re:Invent isn't one building. It's spread across several event centers up and down the
 strip. Some things I learned the hard way:
@@ -75,6 +79,7 @@ partway through the day.
 
 | Time (PST) | Session | ID | Type | Level | Venue |
 |---|---|---|---|---|---|
+| ~~08:30~~ | ~~Deep dive into networking architectures for Amazon EKS Hybrid Nodes~~ (missed) | CON410-R | Chalk talk | 400 | Caesars Palace, Trevi |
 | 10:00 | Dealing with Terraform/IaC/Compliance in AI-era | COM354 | Meetup | 300 | Wynn/Encore, Cristal 2 |
 | 11:30 | AWS infrastructure as code: A year in review | DVT202 | Breakout | 200 | Caesars Forum, Forum 120 |
 | 13:00 | Layered security for Amazon EKS: Patterns that scale | CON305-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
