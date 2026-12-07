@@ -184,6 +184,11 @@ Datadog chat and the SA conversation were fantastic, and we have follow-ups plan
 with them, see what each team is doing, and compare their practices with ours was an awesome
 experience.
 
+### The expo hall
+
+The expo hall was great. The catch: I spent so much time walking between venues that it was
+hard to find time to hang out there and talk with vendors.
+
 ### The parties
 
 The parties were less sales-pitchy than I expected.
@@ -212,9 +217,9 @@ colleagues.
 | Room capacity | Small rooms; few reservations, long standby queues | Rooms sized for large crowds | Rooms sized for large crowds |
 | Realistic pace | One session every other hour | Back-to-back sessions | Back-to-back sessions |
 | Technical depth | Mostly AWS tooling; usually higher-level | Deep, in-the-weeds talks | Deep, in-the-weeds talks |
-| Expo hall | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
-| Community vibe | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
-| Best for | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+| Expo hall | Great, but hard to fit in around the travel between venues | Salesy, like any expo | Salesy, like any expo |
+| Community vibe | Great | Great | Great |
+| Best for | Networking with AWS account teams and colleagues; catching up on new AWS releases and tooling | Deep, technical cloud native discussions | <!-- TODO --> |
 
 ### Logistics: one building vs. a whole city strip
 
@@ -225,7 +230,9 @@ topic. You plan around travel time and queues, and you get through fewer session
 
 ### Vendor event vs. community events
 
-<!-- TODO: how a single vendor's event feels compared with foundation-run ones -->
+Vendors are obviously very salesy while you're there, but that's just as true at KubeCon
+and Open Source Summit. The community vibe was great at re:Invent too; nothing stood out as
+different.
 
 ### Technical depth
 
@@ -235,4 +242,7 @@ KubeCon or Open Source Summit.
 
 ## Would I go again?
 
-<!-- TODO: verdict on each, and who should attend which -->
+Absolutely, if what I want is time to network with AWS account reps and colleagues while
+picking up new AWS releases and tooling. re:Invent is great for that.
+
+If I'm after much more technical cloud native discussions, though, I'd pick KubeCon.
