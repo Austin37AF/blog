@@ -185,14 +185,15 @@ out of it.
 
 ### My Tuesday sessions
 
-Tuesday (December 1) started with the CEO keynote at the Venetian, then back to the
-Wynn/Encore and Caesars Forum.
+Tuesday (December 1) started with the CEO keynote at the Venetian, then sessions at the
+Wynn/Encore, Caesars Forum, and Caesars Palace.
 
 | Time (PST) | Session | ID | Type | Level | Venue |
 |---|---|---|---|---|---|
 | 08:30 | CEO Keynote with Matt Garman | KEY002 | Keynote | – | Venetian, Ballroom E |
 | 12:00 | Machines on-call for humans: how enterprises are transforming reliability with AI SRE (sponsored by ResolveAI) | AIM234-S | Breakout (sponsored) | 200 | Wynn/Encore, Cristal 2 |
 | 13:00 | Best Practices for Successful Multiplayer Game Launches | IND316-R | Chalk talk | 300 | Caesars Forum, Academy 409 |
+| 16:00 | 3 a.m. and Already Fixed: How PagerDuty's SRE Agent Is Rewriting Incident Response (sponsored by PagerDuty) | AIM237-S-SC2 | Breakout (sponsored, simulcast) | – | Caesars Palace, Octavius 4 |
 | 16:30 | Automate AI governance and risk management with John Deere | AIM391-SC2 | Breakout (simulcast) | – | Caesars Forum, Forum 120 |
 
 **CEO Keynote (KEY002).** Matt Garman's 135-minute keynote on AWS in the agentic era: AI
@@ -206,10 +207,61 @@ person, and how a pilot turned into an AI-led reliability program.
 **Multiplayer game launches (IND316-R).** Architecture guidance and lessons learned from AWS
 helping hundreds of studios, from indie to AAA, launch multiplayer games at scale.
 
+**PagerDuty's SRE Agent (AIM237-S-SC2).** A PagerDuty-sponsored session on autonomous
+incident response: an SRE agent that investigates before a human is paged and proposes fixes
+you approve, plus PD Labs and the new SRE Workbench (early access).
+
 **AI governance with John Deere (AIM391-SC2).** AWS Responsible AI practices across the AI
 development lifecycle, and how John Deere automated AI risk management with AI Risk
 Intelligence (AIRI): static checks at the code and documentation level, dynamic checks on
 APIs and traces, and over 30% less time spent on assessments.
+
+### My Wednesday sessions
+
+Wednesday (December 2) started at the MGM Grand, then moved to Caesars Forum and Caesars
+Palace.
+
+| Time (PST) | Session | ID | Type | Level | Venue |
+|---|---|---|---|---|---|
+| 10:00 | Extend Amazon EKS clusters for on-premises and edge use cases | HMC404 | Chalk talk | 400 | MGM Grand, Premier 320 |
+| 12:00 | Allocate shared AWS infrastructure costs to your business units | COP365-R | Chalk talk | 300 | Caesars Forum, Academy 414 |
+| 15:00 | Better, faster, cheaper: How Valkey is revolutionizing caching | DAT427 | Breakout | 400 | Caesars Forum, Forum 120 |
+| 16:00 | Amazon EKS: Infrastructure as code, GitOps, or CI/CD | CON402-R1 | Chalk talk | 400 | Caesars Palace, Octavius 11 |
+
+**EKS for on-premises and edge (HMC404).** Running EKS across AWS Regions, Local Zones, and
+Outposts with one consistent experience and a unified control plane, for low latency and data
+residency, with design patterns that follow the Well-Architected Framework.
+
+**Shared cost allocation (COP365-R).** Attributing shared S3, EKS, and network costs to the
+business units that drive them, using Split Cost Allocation Data, Flexible Cost Allocation,
+Cost Categories, and Data Exports for showback and chargeback.
+
+**Valkey caching (DAT427).** What's new in open source Valkey and ElastiCache: full-text and
+hybrid search, a memory-efficient B-tree that can double leaderboard performance, a new
+replication design that cuts replication memory overhead by up to 50%, and how ElastiCache
+patches its fleet while serving workloads like Prime Day's trillion requests per minute.
+
+**EKS deployment strategies (CON402-R1).** CI/CD pipelines, IaC with Terraform and the CDK,
+and GitOps with Argo CD on EKS, plus the fully managed EKS Capabilities, and how to pick and
+combine them based on team structure and skills.
+
+### My Thursday sessions
+
+Thursday (December 3) was two security breakouts, at the Wynn/Encore and Caesars Forum.
+
+| Time (PST) | Session | ID | Type | Level | Venue |
+|---|---|---|---|---|---|
+| 13:00 | Next-gen threat detection: GuardDuty advanced security capabilities | SEC501 | Breakout | 500 | Wynn/Encore, Cristal 2 |
+| 16:00 | Amazon S3 security and access control best practices | STG413 | Breakout | 400 | Caesars Forum, Forum 120 |
+
+**GuardDuty threat detection (SEC501).** The lead scientist behind GuardDuty's detection
+engine on how the team builds security models at scale, using distillation and reinforcement
+learning to keep detection cost-efficient and telling normal from anomalous behavior without
+training on customer data.
+
+**S3 security (STG413).** A layered security framework for S3: perimeter controls against
+public exposure, identity and attribute-based access across accounts, encryption options for
+compliance, and monitoring that keeps validating your posture.
 
 ### The hallway track
 
