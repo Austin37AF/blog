@@ -127,6 +127,7 @@ When I say this feels like running a cluster in a cloud provider, I mean the und
 | AMI + launch template + instance profile | CI-built NixOS installer ISO + `disko` + pre-generated SSH host keys + `sops-nix` first-boot join |
 | Private ALB + ACM + Route 53 | Tailscale L4 Service to Traefik + `cert-manager` Porkbun DNS-01 + OpenTofu/Digger encrypted Git state |
 | Secrets Manager + rotation | Cross-repo SOPS key hierarchy + `sops-secrets-operator` + Stakater Reloader + `rotate-password` |
+| CloudWatch + alert routing | Prometheus + Loki + Grafana Alloy + Alertmanager routing alerts to Discord (`#gjallarhorn-alerts`) |
 | Self-hosted CI with cloud burst | ARC `dind` pods + warm-store NixOS runners + Apple Silicon Darwin runner with `ubuntu-latest` fallback |
 
 ### Repeatable bare-metal provisioning
@@ -247,6 +248,15 @@ encrypted state right to Git:
 Between Argo CD's sync waves (from [MetalLB](https://metallb.io/) and `sops-secrets-operator`
 in Wave `-2`, through platform services and apps in Wave `0`, up to `ClusterIssuer` resources
 in Wave `+2`) and OpenTofu/Digger, publishing a new private HTTPS app is two small PRs.
+
+### Observability and Discord alerting
+
+Metrics, logs, and alerts stay declarative too: Prometheus scrapes the cluster, Grafana Alloy
+ships pod logs into Loki, and Alertmanager routes `warning` and `critical` alerts to a
+Discord channel (`#gjallarhorn-alerts` on my `Himinbjörg` server) using a webhook URL mounted
+from a SOPS-managed secret. `Watchdog` and `InfoInhibitor` go straight to `'null'`,
+`critical` alerts inhibit matching `warning` or `info` noise, and resolved notifications keep
+the channel tidy once an issue clears.
 
 ### Self-hosted CI with automatic cloud fallback
 
