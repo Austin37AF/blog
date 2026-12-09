@@ -69,8 +69,9 @@ Everything is split across six Git repositories by concern:
 - `k8s-gitops` holds an [Argo CD](https://argo-cd.readthedocs.io/) App-of-Apps tree ordered
   with sync waves (`-2` through `+2`) alongside encrypted `SopsSecret` manifests.
 - `infrastructure` uses [OpenTofu](https://opentofu.org/) and
-  [Digger](https://github.com/diggerhq/digger) to manage Porkbun DNS records and Tailscale
-  policy/MagicDNS settings, plus a scaffolded UniFi stack waiting to be imported.
+  [Digger](https://github.com/diggerhq/digger) to manage Porkbun DNS records, Tailscale
+  policy/MagicDNS settings, and UniFi Network (VLANs, WLANs, firewall rules, and switch
+  config on my UDM SE).
 - `docs` builds an internal Tailscale-only MkDocs portal from architecture notes and synced
   READMEs, pushing images via self-hosted CI and bumping the image tag in `k8s-gitops`.
 - `blog` is this public GitHub Pages site, the only piece meant to face the open internet.
@@ -84,7 +85,7 @@ flowchart TB
     subgraph Repos["Git Control Plane"]
         NIX["nix-config<br/>Per-host flakes + shelf modules"]
         GITOPS["k8s-gitops<br/>Argo CD App-of-Apps + SopsSecrets"]
-        INFRA["infrastructure<br/>OpenTofu + Digger (DNS & Tailscale)"]
+        INFRA["infrastructure<br/>OpenTofu + Digger (DNS, Tailscale, UniFi)"]
         DOCS["docs & blog<br/>Private portal + GitHub Pages"]
     end
 
@@ -151,7 +152,7 @@ The entire cluster topology lives in one attrset in `hosts/k8s/cluster-config.ni
 ```nix
   nodes = {
     k8s-server-1 = {
-      ip = "10.17.17.100";
+      ip = "10.14.14.100";
       role = "server";
       clusterInit = true;  # First node initializes the cluster
     };
@@ -159,7 +160,7 @@ The entire cluster topology lives in one attrset in `hosts/k8s/cluster-config.ni
 
     # Tainted worker for CI and heavy jobs
     k8s-agent-2 = {
-      ip = "10.17.17.104";
+      ip = "10.14.14.104";
       role = "agent";
       clusterInit = false;
       driver = "e1000e";  # ASUS desktop onboard NIC (eno1), not the minis' tg3
@@ -415,6 +416,7 @@ legacy `recent:` rules from `INPUT` by reverse line number:
       iptables -L INPUT --line-numbers -n | grep 'recent:' | cut -d' ' -f1 | sort -rn | xargs -r -n1 iptables -D INPUT
       iptables -N ssh-ratelimit 2>/dev/null || iptables -F ssh-ratelimit
       iptables -A ssh-ratelimit -s 10.17.17.0/24 -j RETURN
+      iptables -A ssh-ratelimit -s 10.14.14.0/24 -j RETURN
       iptables -A ssh-ratelimit -i tailscale0 -j RETURN
       iptables -A ssh-ratelimit -m recent --set
       iptables -A ssh-ratelimit -m recent --update --seconds 60 --hitcount 4 -j DROP
@@ -494,16 +496,19 @@ rebooted node itself first:
 of Heimdall blindly probed Tailscale hostnames over SSH and waited for timeouts; parsing
 `tailscale status --json` once via `sync.Once` and only using `Online: true` peers made
 lookups instant. Because Tailscale hostnames aren't in k3s TLS cert SANs, `heimdall cluster
-connect` pins the server URL to `https://10.17.17.100:6443` inside a standalone
+connect` pins the server URL to `https://10.14.14.100:6443` inside a standalone
 `~/.kube/config-homelab` (`0600`) so it never touches `~/.kube/config`. And while fighting
 Docker Desktop `kind` registry mirrors during `bifrost` testing, I built a whole `heimdall
 registry` command, then realized setting `imagePullPolicy` to `Always` and pulling straight
 from GHCR was simpler and deleted it the same day.
 
-**Ingress pivot and Helm/Argo CD surprises.** Ingress evolved from Cloudflare + `external-dns`
-templates to Tailscale L7 (`*.ts.net` certs only) before landing on Tailscale L4 to Traefik +
-Porkbun DNS-01. Along the way, `tailscale-operator` silently ignored `oauth.existingSecret`
-until switched to `oauthSecretVolume.secret.secretName` with `ServerSideApply=true`; ARC
+**Ingress pivot, mobile DNS, and Helm/Argo CD surprises.** Ingress evolved from Cloudflare +
+`external-dns` templates to Tailscale L7 (`*.ts.net` certs only) before landing on Tailscale
+L4 to Traefik + Porkbun DNS-01. Public CNAMEs pointing directly at `*.ts.net` also returned
+`NXDOMAIN` on mobile resolvers even with Tailscale connected, so I swapped them to point at
+a single `traefik.cyborgcomputing.net` `A` record holding Traefik's private Tailscale IP.
+Along the way, `tailscale-operator` silently ignored `oauth.existingSecret` until switched
+to `oauthSecretVolume.secret.secretName` with `ServerSideApply=true`; ARC
 (`gha-runner-scale-set`) couldn't auto-discover its controller service account under Argo
 CD's `helm template` until `controllerServiceAccount` was set explicitly; and `loki-stack
 2.10.2` choked on custom `schema: v13` + `tsdb`, forcing a revert to `v11` before I upgraded
@@ -536,12 +541,12 @@ I don't want to make this sound finished. There's real engineering debt left acr
 stack:
 
 - **Heimdall tests and hardcoded inventory.** `go test ./...` currently prints `[no test
-  files]`, leaving pure helpers untested. The five cluster nodes are also hardcoded in
+  files]`, leaving pure helpers untested. The cluster nodes are also hardcoded in
   `cluster.go` (duplicating `cluster-config.nix`), and `--config` is declared but unused.
 - **Removing `k8s-server-1` as a single point of failure.** `heimdall cluster update` fails
   over across control-plane servers during drains, but everything else still pins
   `k8s-server-1`: `cluster connect`, `status` (via `~/.kube/config-homelab`), and
-  `cluster-config.nix`'s `serverAddr` hardcode `10.17.17.100:6443`, while `bifrost`, `sync`,
+  `cluster-config.nix`'s `serverAddr` hardcode `10.14.14.100:6443`, while `bifrost`, `sync`,
   `logs`, and `cluster status` hardcode `k8s-server-1` over SSH. Adding an HA API VIP (like
   `kube-vip`) and SSH failover is high on the list.
 - **Known CLI bugs and the `heimdall` vs. `rebuild` split.** `heimdall upgrade` assumes HTTP
@@ -550,16 +555,12 @@ stack:
   `.yaml.decrypted` temp file that misses `.sops.yaml`'s `\.yaml$` regex, and `bifrost`'s
   retry path falls back to local `kubectl` even in SSH mode. I also want to decide whether
   `heimdall` and the Bash `rebuild` CLI should eventually merge.
-- **Mobile DNS for `*.cyborgcomputing.net`, UniFi import, and legacy cleanup.** Public CNAMEs
-  pointing to a private `*.ts.net` MagicDNS hostname return `NXDOMAIN` on mobile resolvers
-  even with Tailscale connected, so I still need to swap them to point at a single private
-  Tailscale `A` record. `infrastructure/unifi/` for my UDM Pro SE is also scaffolded but
-  unimported, and superseded `bootstrap/` manifests in `k8s-gitops` need cleanup.
-- **Replicated storage, backups, and enforcing policy.** PVCs run on non-replicated
-  `openebs-hostpath` (`reclaimPolicy: Delete`) with no automated cluster backup pipeline yet,
-  and my [Kyverno](https://kyverno.io/) policies (`disallow-privileged-containers`,
-  `disallow-host-namespaces`, `require-labels`) are still in `Audit` mode rather than
-  `Enforce`.
+- **Replicated storage, backups, policy enforcement, and legacy cleanup.** PVCs run on
+  non-replicated `openebs-hostpath` (`reclaimPolicy: Delete`) with no automated cluster
+  backup pipeline yet, my [Kyverno](https://kyverno.io/) policies
+  (`disallow-privileged-containers`, `disallow-host-namespaces`, `require-labels`) are still
+  in `Audit` mode rather than `Enforce`, and superseded `bootstrap/` manifests in
+  `k8s-gitops` (`metallb`, `sops-secrets-operator`) still need cleanup.
 - **Finishing `razer-blade` enrollment.** Its `hardware-configuration.nix` is still a
   placeholder waiting to be generated on hardware, and the host isn't enrolled in
   `.sops.yaml` yet.
