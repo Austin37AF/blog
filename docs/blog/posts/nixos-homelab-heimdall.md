@@ -21,60 +21,58 @@ tags:
 
 Over the past few months, I moved my homelab Kubernetes cluster and most of my machines over
 to [NixOS](https://nixos.org/), wrapped them in GitOps and OpenTofu, and built a custom Go
-CLI called `heimdall` to handle day-2 operations. Getting here meant plenty of real trials
-and tribulations, from locking myself out with my own firewall to chasing distributed-systems
-race conditions during rolling reboots, and there is still plenty of work left to do. Even
-with the rough edges, I genuinely love running my lab this way. Pairing declarative NixOS,
-rolling `deploy-rs` updates, Argo CD, SOPS secrets, and `heimdall` on a stack of 2014 Mac
-minis feels as close as you can get to running a cluster in a cloud provider.
+CLI called `heimdall` to handle ongoing cluster operations. Getting here meant plenty of
+trials and tribulations, from locking myself out with my own firewall to chasing race
+conditions during rolling reboots, and there's still plenty of work left to do. Even with
+the rough edges, I genuinely love running my lab this way. Pairing declarative NixOS, rolling
+`deploy-rs` updates, Argo CD, SOPS secrets, and `heimdall` on old Mac minis feels as close as
+you can get to running a cluster in a cloud provider.
 
 !!! abstract "TL;DR"
-    - **The stack:** 10 managed machines (5 bare-metal NixOS k3s nodes, 3 NixOS
-      workstations, and 2 Apple Silicon Macs) driven from 6 Git repos using per-host Nix
-      flakes, Argo CD, OpenTofu, and SOPS.
-    - **Why it feels like a cloud provider:** zero-touch USB provisioning (`disko` +
-      `sops-nix`), EKS-style rolling node updates (`heimdall cluster update` + `deploy-rs`),
-      private `*.cyborgcomputing.net` HTTPS with zero open router ports, and self-hosted CI
-      with automatic `ubuntu-latest` fallback.
+    - **The stack:** a bare-metal NixOS k3s cluster, NixOS workstations, and Apple Silicon
+      Macs managed across a handful of Git repos using per-host Nix flakes, Argo CD,
+      OpenTofu, and SOPS.
+    - **Why it feels like a cloud provider:** repeatable USB provisioning (`disko` +
+      `sops-nix`), managed-node-pool-style rolling updates (`heimdall cluster update` +
+      `deploy-rs`), private `*.cyborgcomputing.net` HTTPS without opening router ports, and
+      self-hosted CI with automatic `ubuntu-latest` fallback.
     - **The reality check:** PCI NIC names, stateful `iptables-nft` reloads, overlay infinite
       recursion, stale Kubernetes `Ready` states, and Helm quirks all bit me along the way.
-      Every fix is now in Git, and plenty of roadmap items remain.
+      Every fix now lives in Git, and plenty of roadmap work remains.
 
 <!-- more -->
 
-## The fleet and the six-repo control plane
+## The fleet and the repo layout
 
-Right now the lab spans **10 machines** across three platforms:
+The lab spans three platforms:
 
-- **5 bare-metal NixOS k3s nodes:** four Late 2014 Mac minis (`k8s-server-1` through
-  `k8s-server-3` with embedded etcd HA, plus `k8s-agent-1` as a general worker; each has an
-  i7-4578U, 16 GB RAM, and a 256 GB SSD) and one ASUS desktop (`k8s-agent-2`, i5-4690K,
-  32 GB RAM, 500 GB SATA HDD) tainted with `homelab/workload=ci:NoSchedule` for CI builds.
-- **3 NixOS workstations:** a gaming desktop (`gaming-pc`), a laptop (`razer-blade`), and
+- **Bare-metal NixOS k3s cluster:** four Late 2014 Mac minis (`k8s-server-1` through
+  `k8s-server-3` running embedded etcd HA, plus `k8s-agent-1` as a general worker; 16 GB RAM
+  each) and an ASUS desktop (`k8s-agent-2`, 32 GB RAM) tainted with
+  `homelab/workload=ci:NoSchedule` so heavier CI builds stay off the control plane.
+- **NixOS workstations:** a gaming desktop (`gaming-pc`), a laptop (`razer-blade`), and
   NixOS-WSL (`wsl`).
-- **2 Apple Silicon Macs:** a personal Mac mini (`austin-mini`) that doubles as a control
+- **Apple Silicon Macs:** a personal Mac mini (`austin-mini`) that doubles as a control
   workstation and self-hosted Darwin CI runner, plus a MacBook (`austin-m5-pro`), both
   managed with [nix-darwin](https://github.com/nix-darwin/nix-darwin) and
   [Home Manager](https://github.com/nix-community/home-manager).
 
-Everything is driven from **six Git repositories** acting as one control plane:
+Everything is split across six Git repositories by concern:
 
 - `nix-config` owns every OS config, package set, kernel sysctl, firewall rule, k3s setup,
-  and installer ISO: **6 per-host flakes** (plus a root flake) backed by **69 opt-in shelf
-  modules** wired through `lib/mkHost.nix`.
-- `heimdall` is my Go 1.23 operational CLI (~2,555 LOC using [Cobra](https://cobra.dev/),
+  and installer ISO, structured as standalone per-host flakes backed by opt-in shelf modules
+  wired through `lib/mkHost.nix`.
+- `heimdall` is my Go operational CLI built with [Cobra](https://cobra.dev/),
   [Bubble Tea](https://github.com/charmbracelet/bubbletea), and
-  [Lipgloss](https://github.com/charmbracelet/lipgloss)), packaged as a Nix flake and shipped
-  automatically to all five workstations.
-- `k8s-gitops` holds an [Argo CD](https://argo-cd.readthedocs.io/) App-of-Apps tree managing
-  **20 applications and ApplicationSets** across **5 sync waves** (`-2` through `+2`), plus
-  **6 encrypted `SopsSecret` resources**.
+  [Lipgloss](https://github.com/charmbracelet/lipgloss), packaged as a Nix flake and shipped
+  automatically to my workstations.
+- `k8s-gitops` holds an [Argo CD](https://argo-cd.readthedocs.io/) App-of-Apps tree ordered
+  with sync waves (`-2` through `+2`) alongside encrypted `SopsSecret` manifests.
 - `infrastructure` uses [OpenTofu](https://opentofu.org/) and
-  [Digger](https://github.com/diggerhq/digger) to manage **33 resources** (31 Porkbun DNS
-  records across four domains and 2 Tailscale policy/MagicDNS resources), plus a scaffolded
-  UniFi stack waiting to be imported.
+  [Digger](https://github.com/diggerhq/digger) to manage Porkbun DNS records and Tailscale
+  policy/MagicDNS settings, plus a scaffolded UniFi stack waiting to be imported.
 - `docs` builds an internal Tailscale-only MkDocs portal from architecture notes and synced
-  READMEs, pushing images via self-hosted CI and auto-updating the tag in `k8s-gitops`.
+  READMEs, pushing images via self-hosted CI and bumping the image tag in `k8s-gitops`.
 - `blog` is this public GitHub Pages site, the only piece meant to face the open internet.
 
 ```mermaid
@@ -84,20 +82,20 @@ flowchart TB
     end
 
     subgraph Repos["Git Control Plane"]
-        NIX["nix-config<br/>6 per-host flakes, 69 modules"]
-        GITOPS["k8s-gitops<br/>20 Argo CD apps, 6 SopsSecrets"]
-        INFRA["infrastructure<br/>OpenTofu + Digger (33 resources)"]
+        NIX["nix-config<br/>Per-host flakes + shelf modules"]
+        GITOPS["k8s-gitops<br/>Argo CD App-of-Apps + SopsSecrets"]
+        INFRA["infrastructure<br/>OpenTofu + Digger (DNS & Tailscale)"]
         DOCS["docs & blog<br/>Private portal + GitHub Pages"]
     end
 
-    subgraph Cluster["5-Node Bare-Metal NixOS k3s Cluster"]
+    subgraph Cluster["Bare-Metal NixOS k3s Cluster"]
         CP["k8s-server-1..3<br/>2014 Mac minis (etcd HA)"]
         W1["k8s-agent-1<br/>2014 Mac mini (workloads)"]
         W2["k8s-agent-2<br/>ASUS desktop (ARC + NixOS CI)"]
         TRAEFIK["Traefik + cert-manager<br/>Porkbun DNS-01 TLS"]
     end
 
-    subgraph Edge["Zero-Exposure Edge (0 Open Router Ports)"]
+    subgraph Edge["Private Edge (Tailscale + DNS)"]
         TS["Tailscale L4 Service<br/>TCP 80/443 passthrough"]
         DNS["Porkbun DNS + Tailscale ACL"]
     end
@@ -118,24 +116,24 @@ Kubernetes manifest, or shell alias matters, it lives in Git.
 
 ## Why it feels like a cloud provider
 
-When I say this feels like a personal cloud provider, I mean the *operational abstractions*
-line up surprisingly well:
+When I say this feels like running a cluster in a cloud provider, I mean the underlying
+*operational abstractions* map pretty directly:
 
 | Cloud provider primitive | Homelab equivalent |
 |---|---|
-| Managed node groups (EKS / GKE) | `hosts/k8s/cluster-config.nix` + `hosts/k8s/flake.nix` generating all 5 NixOS nodes from one attrset |
+| Managed node groups (EKS / GKE) | `hosts/k8s/cluster-config.nix` + `hosts/k8s/flake.nix` generating all cluster nodes from one attrset |
 | Rolling node pool upgrades | `heimdall cluster update` + `deploy-rs` (`autoRollback` / `magicRollback`) + weekly flake-lock PRs |
-| Environment / blast-radius isolation | 6 per-host flakes with independent `flake.lock` files + 69 opt-in shelf modules |
+| Blast-radius isolation | Independent per-host `flake.lock` files + opt-in shelf modules |
 | AMI + launch template + instance profile | CI-built NixOS installer ISO + `disko` + pre-generated SSH host keys + `sops-nix` first-boot join |
 | Private ALB + ACM + Route 53 | Tailscale L4 Service to Traefik + `cert-manager` Porkbun DNS-01 + OpenTofu/Digger encrypted Git state |
 | Secrets Manager + rotation | Cross-repo SOPS key hierarchy + `sops-secrets-operator` + Stakater Reloader + `rotate-password` |
 | Self-hosted CI with cloud burst | ARC `dind` pods + warm-store NixOS runners + Apple Silicon Darwin runner with `ubuntu-latest` fallback |
 
-### Zero-touch bare-metal provisioning
+### Repeatable bare-metal provisioning
 
-Cloud compute shines because nodes are replaceable. On bare metal, rebuilding a box usually
-turns into an afternoon of clicking through installers, copying SSH keys, and setting static
-IPs by hand.
+Cloud compute works well because nodes are replaceable. On bare metal, rebuilding a box
+usually turns into an afternoon of clicking through installers, copying SSH keys, and setting
+static IPs by hand.
 
 With NixOS and [disko](https://github.com/nix-community/disko), CI builds a custom installer
 ISO with my SSH keys baked in and publishes it to a rolling release. I boot a Mac mini off
@@ -144,10 +142,10 @@ USB, run an interactive `install-host` script that discovers every `disko` host 
 seeds the pre-generated SSH host key into `/mnt/etc/ssh/`, and NixOS installs the closure.
 Because that host key's `age` recipient is already in `.sops.yaml`,
 [sops-nix](https://github.com/Mic92/sops-nix) decrypts the k3s cluster token and Tailscale
-auth key on **first boot**. The node comes up, takes its static IP, joins Tailscale, and
-joins k3s automatically.
+auth key on first boot. The node comes up, takes its static IP, joins Tailscale, and joins
+k3s automatically.
 
-The entire five-node topology lives in one attrset in `hosts/k8s/cluster-config.nix`:
+The entire cluster topology lives in one attrset in `hosts/k8s/cluster-config.nix`:
 
 ```nix
   nodes = {
@@ -173,8 +171,8 @@ The entire five-node topology lives in one attrset in `hosts/k8s/cluster-config.
 
 ### Per-host flakes and offline fleet validation
 
-Splitting `nix-config` into six independent per-host flakes (one for the k8s cluster, one per
-workstation) backed by 69 opt-in shelf modules via `lib/mkHost.nix` gives me real blast-radius
+Splitting `nix-config` into independent per-host flakes (one for the k8s cluster, one per
+workstation) backed by opt-in shelf modules via `lib/mkHost.nix` gives me clean blast-radius
 isolation. Machines still share common baseline modules, including opt-in SOPS-backed
 password hashes (`users.mutableUsers = false` on enrolled NixOS desktops like `gaming-pc`)
 with a cross-platform `rotate-password` helper, while weekly `hosts/k8s/flake.lock` bumps
@@ -184,18 +182,18 @@ A fleet wrapper (`rebuild --check --all`) also lets me evaluate every Linux and 
 offline from an Apple Silicon Mac, even when a target is powered off, and push remote builds
 over SSH (`rebuild --host gaming-pc`) when it's online.
 
-### Zero-exposure private HTTPS and encrypted Git state
+### Private HTTPS without open router ports, and encrypted Git state
 
 I wanted real, browser-trusted `https://*.cyborgcomputing.net` certificates for internal apps
-with **zero open inbound ports** on my router:
+without forwarding any inbound ports on my router:
 
-1. Expose k3s's built-in Traefik to the tailnet via one **Tailscale L4 Service** forwarding
+1. Expose k3s's built-in Traefik to the tailnet via a single Tailscale L4 Service forwarding
    raw TCP 80 and 443 with TLS passthrough.
 2. Run [cert-manager](https://cert-manager.io/) with the Porkbun DNS-01 webhook so Let's
    Encrypt issues real certs out of band.
-3. Point internal Porkbun CNAME records at the Tailscale proxy's MagicDNS hostname.
+3. Point internal Porkbun DNS records at the Tailscale proxy.
 
-Here's the entire L4 proxy manifest in `k8s-gitops`:
+Here's the L4 proxy manifest in `k8s-gitops`:
 
 ```yaml
 apiVersion: v1
@@ -223,8 +221,9 @@ spec:
 ```
 
 For DNS and Tailscale ACLs, `infrastructure` runs OpenTofu with backendless Digger in GitHub
-Actions. Rather than maintaining an S3 state bucket for 33 resources, I use OpenTofu's native
-client-side encryption (`pbkdf2` + `aes_gcm`) and commit encrypted state right to Git:
+Actions. Rather than maintaining an S3 state bucket for a small homelab DNS and tailnet
+config, I use OpenTofu's native client-side encryption (`pbkdf2` + `aes_gcm`) and commit
+encrypted state right to Git:
 
 ```hcl
   encryption {
@@ -245,10 +244,9 @@ client-side encryption (`pbkdf2` + `aes_gcm`) and commit encrypted state right t
   }
 ```
 
-Between Argo CD's five sync waves (from [MetalLB](https://metallb.io/) and
-`sops-secrets-operator` in Wave `-2`, through platform services and apps in Wave `0`, up to
-`ClusterIssuer` resources in Wave `+2`) and OpenTofu/Digger, publishing a new private HTTPS
-app is two small PRs.
+Between Argo CD's sync waves (from [MetalLB](https://metallb.io/) and `sops-secrets-operator`
+in Wave `-2`, through platform services and apps in Wave `0`, up to `ClusterIssuer` resources
+in Wave `+2`) and OpenTofu/Digger, publishing a new private HTTPS app is two small PRs.
 
 ### Self-hosted CI with automatic cloud fallback
 
@@ -256,9 +254,9 @@ To avoid burning GitHub Actions minutes on Nix evaluations and container builds,
 self-hosted runner tiers:
 
 - **ARC `dind` pods** on tainted `k8s-agent-2` for Go checks, container builds, and docs.
-- **Two ephemeral NixOS systemd runners** on `k8s-agent-2` sharing a warm local `/nix/store`,
-  turning Nix flake checks from minutes into seconds.
-- **One native `launchd` Apple Silicon runner** on `austin-mini` for Darwin builds.
+- **Ephemeral NixOS systemd runners** on `k8s-agent-2` sharing a warm local `/nix/store`,
+  which keeps Nix flake checks fast across runs.
+- **A native `launchd` Apple Silicon runner** on `austin-mini` for Darwin builds.
 
 In `nix-config`, `scripts/ci-select-flakes.py` inspects the Nix import graph so a PR only
 checks the flakes affected by changed files.
@@ -270,20 +268,20 @@ checks the flakes affected by changed files.
 
 ## Heimdall: the control plane CLI
 
-Declarative NixOS, [deploy-rs](https://github.com/serokell/deploy-rs), Argo CD, and SOPS get
-you 90% of the way. The last 10% is operator ergonomics: day-2 work still meant memorizing a
-dozen `nix run`, `kubectl drain`, `sops`, and `kubectl run --overrides` commands.
+Declarative NixOS, [deploy-rs](https://github.com/serokell/deploy-rs), Argo CD, and SOPS
+handle the state, but routine cluster operations still meant memorizing a dozen `nix run`,
+`kubectl drain`, `sops`, and `kubectl run --overrides` invocations.
 
-So I wrote **Heimdall**, ~2,555 lines of Go 1.23 with Cobra, Bubble Tea, and Lipgloss.
-Packaging it as a Nix flake (`buildGoModule`, stamping the commit into `heimdall version` via
-`ldflags`) lets `lib/mkHost.nix` install it automatically on all five workstations. Update
-the `heimdall` input across host locks (via `./scripts/update.sh`), and every Mac, NixOS box,
-and WSL shell builds the exact same pinned revision for its platform.
+So I wrote **Heimdall**, a Go CLI using Cobra, Bubble Tea, and Lipgloss. Packaging it as a
+Nix flake (`buildGoModule`, stamping the commit into `heimdall version` via `ldflags`) lets
+`lib/mkHost.nix` install it automatically across my workstations. Update the `heimdall` input
+in each host's lock (via `./scripts/update.sh`), and every Mac, NixOS box, and WSL shell
+builds the same pinned revision for its platform.
 
-### Managed node pool upgrades with `heimdall cluster update`
+### Rolling node upgrades with `heimdall cluster update`
 
-`heimdall cluster update` is the crown jewel, turning five bare-metal nodes into something
-that behaves like an EKS or GKE managed node pool.
+`heimdall cluster update` is the command I rely on most, turning bare-metal NixOS nodes into
+something that behaves like an EKS or GKE managed node pool.
 
 Every Monday at 09:00 UTC, GitHub Actions bumps `hosts/k8s/flake.lock`, runs `nix flake
 check`, and logs the evaluated k3s version. In `modules/server/k8s-node.nix`, I pin the k3s
@@ -291,10 +289,10 @@ minor (`package = pkgs.k3s_1_36;`) instead of tracking unpinned `pkgs.k3s`, beca
 Kubernetes only supports upgrading one minor at a time. Weekly PRs pick up OS updates and k3s
 patches safely; minor Kubernetes upgrades stay intentional.
 
-After merging that PR, I update the cluster from my Apple Silicon Mac:
+After merging that PR, I roll the cluster from my Apple Silicon Mac:
 
 ```bash
-heimdall cluster update --dry-run   # pre-build and dry-activate all 5 nodes first
+heimdall cluster update --dry-run   # pre-build and dry-activate all nodes first
 heimdall cluster update             # servers-first rolling update loop
 heimdall cluster update k8s-agent-1 # target a single node if needed
 heimdall cluster reboot-needed      # compare /run/booted-system vs /run/current-system
@@ -350,9 +348,9 @@ catches build breaks before draining any workload; draining runs `sudo k3s kubec
 compares `readlink -f` on `kernel`, `initrd`, and `kernel-modules` between
 `/run/booted-system` and `/run/current-system` so nodes only reboot when they actually need to.
 
-### Day-2 ergonomics and dogfooded CI
+### Routine cluster operations and self-hosted CI
 
-Outside of updates, Heimdall handles everyday cluster ops from one binary:
+Outside of updates, Heimdall handles everyday cluster work from one binary:
 
 ```bash
 heimdall status -w                         # live dashboard: nodes, Argo CD apps, pods, top
@@ -372,9 +370,9 @@ uses a fuzzy-filterable Bubble Tea picker to launch an ephemeral `nicolaka/netsh
 and Stakater Reloader rolls affected pods. Even `heimdall ai` wraps the LM Studio CLI (`lms`)
 to load a local Qwen3.6-27B model at 64K context for Zed.
 
-Best of all, Heimdall's own CI (`gofmt`, `go vet`, `go build`, `go test`) runs on an
-`arc-heimdall` runner scale set inside the cluster it manages, falling back to
-`ubuntu-latest` if the lab is offline.
+Heimdall's own CI (`gofmt`, `go vet`, `go build`, `go test`) also runs on an `arc-heimdall`
+runner scale set inside the cluster it manages, falling back to `ubuntu-latest` if the lab is
+offline.
 
 ## Trials and tribulations: what actually broke
 
@@ -389,16 +387,16 @@ install with no IP. I updated `modules/server/static-ip.nix` to match by kernel 
 (`Driver = cfg.driver`) instead: `tg3` by default for the minis, overridden to `e1000e` on
 the ASUS desktop (`k8s-agent-2`).
 
-**The SSH rate-limit self-lockout trilogy.** Security is my favorite part of infrastructure,
-so I enabled an `iptables -m recent` rule dropping more than four new SSH connections in 60
-seconds. Immediately, `heimdall` and `deploy-rs` (which open rapid SSH sessions per node)
-locked my own control workstations out of the cluster.
+**Locking myself out with SSH rate-limiting.** Security is my favorite part of
+infrastructure, so I enabled an `iptables -m recent` rule dropping more than four new SSH
+connections in 60 seconds. Immediately, `heimdall` and `deploy-rs` (which open rapid SSH
+sessions per node) locked my own control workstations out of the cluster.
 
-Ten minutes later came the plot twist: even after adding a LAN exemption (`10.17.17.0/24`),
-rules appended directly to `INPUT` survive NixOS firewall reloads, so the new rule stacked
-*behind* the old un-exempted rule. Worse, `iptables-nft` can't `-D` delete `recent`-match
-rules by spec! The permanent fix in `modules/server/hardening.nix` uses a dedicated flushed
-`ssh-ratelimit` chain and purges legacy `recent:` rules from `INPUT` by reverse line number:
+Even after adding a LAN exemption (`10.17.17.0/24`), rules appended directly to `INPUT`
+survive NixOS firewall reloads, so the new rule stacked *behind* the old un-exempted rule.
+Worse, `iptables-nft` can't `-D` delete `recent`-match rules by spec. The permanent fix in
+`modules/server/hardening.nix` uses a dedicated flushed `ssh-ratelimit` chain and purges
+legacy `recent:` rules from `INPUT` by reverse line number:
 
 ```nix
     extraCommands = ''
@@ -415,9 +413,8 @@ rules by spec! The permanent fix in `modules/server/hardening.nix` uses a dedica
     '';
 ```
 
-An hour later, I also exempted `tailscale0` and set `my.tailscale.ssh = false` on k3s nodes
-so `heimdall` and `deploy-rs` talk straight to `sshd` with keys without tripping over
-tailnet SSH ACLs.
+I also exempted `tailscale0` and set `my.tailscale.ssh = false` on k3s nodes so `heimdall`
+and `deploy-rs` talk straight to `sshd` with keys without tripping over tailnet SSH ACLs.
 
 **`fwupd` activation races and `servicelb`.** Having `services.fwupd.enable = true` on 2014
 Mac minis (which never get LVFS updates) let `fwupd-refresh.timer` fire mid-switch during a
@@ -427,10 +424,10 @@ Klipper ServiceLB over `LoadBalancer` VIPs.
 
 ### Nix, flakes, and CI sharp edges
 
-**The flake split and five-PR shelf-module refactor.** First I split a monolithic root
-`flake.nix` into per-host flakes, then ran a follow-up five-PR stacked refactor to introduce
-`lib/mkHost.nix` and retire `shared/` into opt-in shelf modules (which have since grown to 6
-host flakes and 69 modules). It was a heavy stretch of plumbing, and totally worth it.
+**Splitting the monolithic flake into per-host flakes and shelf modules.** First I split a
+monolithic root `flake.nix` into per-host flakes, then did a follow-up refactor to introduce
+`lib/mkHost.nix` and retire `shared/` into opt-in shelf modules. It was a heavy stretch of
+plumbing, and worth every bit of it once each host stopped stepping on the others.
 
 **Compiling `deploy-rs` from source.** Having `deploy-rs` follow my local `nixpkgs` broke
 binary cache hits and forced Rust compiles from scratch until I added a small overlay swapping
@@ -459,12 +456,12 @@ execution until `/nix` was excluded.
 
 ### Heimdall, Kubernetes, and GitOps gotchas
 
-**The four-minute stale-`Ready` rolling-reboot catch.** Just four minutes after rewriting
-`heimdall cluster update` into its rolling loop, I spotted two subtle bugs: cluster health
-wasn't rechecked before each subsequent node, and right after a server reboots, `kubectl wait
---for=condition=Ready` on another server can still see a *stale pre-reboot* `Ready` status
-while `/readyz` answers from a different control-plane node! The fix in
-`internal/cmd/cluster_update.go` verifies the rebooted node itself first:
+**Stale `Ready` states during rolling reboots.** Right after rewriting `heimdall cluster
+update` into its rolling loop, I hit two subtle bugs: cluster health wasn't rechecked before
+each subsequent node, and right after a server reboots, `kubectl wait --for=condition=Ready`
+on another server can still see a *stale pre-reboot* `Ready` status while `/readyz` answers
+from a different control-plane node. The fix in `internal/cmd/cluster_update.go` verifies the
+rebooted node itself first:
 
 ```go
 	ready := func() bool {
@@ -483,15 +480,15 @@ while `/readyz` answers from a different control-plane node! The fix in
 	}
 ```
 
-**k3s cert SANs, `tailscale status --json`, and the 29-minute registry detour.** Early
-versions of Heimdall blindly probed Tailscale hostnames over SSH and waited for timeouts;
-parsing `tailscale status --json` once via `sync.Once` and only using `Online: true` peers
-made lookups instant. Because Tailscale hostnames aren't in k3s TLS cert SANs, `heimdall
-cluster connect` pins the server URL to `https://10.17.17.100:6443` inside a standalone
+**k3s cert SANs, `tailscale status --json`, and the local registry detour.** Early versions
+of Heimdall blindly probed Tailscale hostnames over SSH and waited for timeouts; parsing
+`tailscale status --json` once via `sync.Once` and only using `Online: true` peers made
+lookups instant. Because Tailscale hostnames aren't in k3s TLS cert SANs, `heimdall cluster
+connect` pins the server URL to `https://10.17.17.100:6443` inside a standalone
 `~/.kube/config-homelab` (`0600`) so it never touches `~/.kube/config`. And while fighting
-Docker Desktop `kind` registry mirrors during `bifrost` testing, I built a 223-line `heimdall
-registry` command, then switched `imagePullPolicy` to `Always` and deleted all 223 lines 29
-minutes later to just use GHCR.
+Docker Desktop `kind` registry mirrors during `bifrost` testing, I built a whole `heimdall
+registry` command, then realized setting `imagePullPolicy` to `Always` and pulling straight
+from GHCR was simpler and deleted it the same day.
 
 **Ingress pivot and Helm/Argo CD surprises.** Ingress evolved from Cloudflare + `external-dns`
 templates to Tailscale L7 (`*.ts.net` certs only) before landing on Tailscale L4 to Traefik +
