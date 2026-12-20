@@ -6,7 +6,6 @@ categories:
   - Infrastructure
   - Kubernetes
   - Nix
-  - Networking
 tags:
   - homelab
   - unifi
