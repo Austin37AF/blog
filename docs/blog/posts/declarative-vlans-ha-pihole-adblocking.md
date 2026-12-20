@@ -338,9 +338,13 @@ don't break, and the test page mistakes those empty stubs for loaded ads.
 
 Even knowing that, Google's Manifest V3 limits and wrestling with macOS browser policies pushed
 me to start migrating my personal machines over to **Brave**—sideloaded right alongside Chrome
-in `nix-config` while I move passwords over to Vaultwarden, with native Group Policies stripping
-out Rewards, Wallet, VPN, Leo AI, News, and telemetry so it behaves like a clean, fast browser
-with built-in ad-blocking.
+in `nix-config` while I move passwords over to Vaultwarden, with native Group Policies (a
+`.mobileconfig` profile on macOS and `/etc/brave/policies/managed/` on NixOS) stripping out
+Rewards, Wallet, VPN, Leo AI, News, and telemetry so it behaves like a clean, fast browser with
+built-in ad-blocking. Pairing that with Blocky finally gave me the wall of green I'd been
+chasing all weekend:
+
+![100% (130 of 130) ad and tracker checks blocked on adblock.turtlecute.org](images/declarative-vlans-ha-pihole-adblocking/adblocktest-100-landscape.png){ loading=lazy }
 
 ## Things that tripped me up along the way
 
