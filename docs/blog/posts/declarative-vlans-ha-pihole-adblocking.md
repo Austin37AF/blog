@@ -470,40 +470,51 @@ For Chrome (which doesn't honor a network canary) and browser-side cosmetic filt
 all personal Macs and NixOS desktops, I added declarative policies in `nix-config`:
 
 **macOS (`modules/apps/darwin/chrome.nix`):** Gated behind a boolean option so my corporate
-MacBook opts out cleanly via `my.chrome.managePolicies = false`:
+MacBook opts out cleanly via `my.chrome.managePolicies = false`. Chrome on unmanaged macOS
+honors `DnsOverHttpsMode = "off"` from user `defaults`, but ignores `ExtensionInstallForcelist`
+without an MDM profile—so uBlock Origin Lite is provisioned via Chrome's root-owned External
+Extensions JSON directory instead:
 
 ```nix
 { config, lib, ... }:
+let
+  ubolExtId = "ddkjiahejlhfcafbddmgiahcphecmpfh";
+  extDir = "/Library/Application Support/Google/Chrome/External Extensions";
+in
 {
   options.my.chrome.managePolicies = lib.mkOption {
     type = lib.types.bool;
     default = true;
-    description = "Disable Chrome DoH and force-install uBlock Origin Lite (disable on corporate/MDM Macs).";
+    description = "Disable Chrome DoH and pre-install uBlock Origin Lite (disable on corporate/MDM Macs).";
   };
 
   config = {
     homebrew.casks = [ "google-chrome" ];
 
     system.defaults.CustomUserPreferences = lib.mkIf config.my.chrome.managePolicies {
-      "com.google.Chrome" = {
-        DnsOverHttpsMode = "off";
-        ExtensionInstallForcelist = [
-          "ddkjiahejlhfcafbddmgiahcphecmpfh;https://clients2.google.com/service/update2/crx"
-        ];
-      };
-      "com.google.Chrome.extensions.ddkjiahejlhfcafbddmgiahcphecmpfh" = {
-        defaultFiltering = "complete";
-        disableFirstRunPage = true;
-      };
+      "com.google.Chrome".DnsOverHttpsMode = "off";
     };
+
+    system.activationScripts.postActivation.text = lib.mkIf config.my.chrome.managePolicies (
+      lib.mkAfter ''
+        install -d -m 0755 -o root -g admin \
+          "/Library/Application Support/Google" \
+          "/Library/Application Support/Google/Chrome" \
+          "${extDir}"
+        printf '{"external_update_url":"https://clients2.google.com/service/update2/crx"}\n' \
+          > "${extDir}/${ubolExtId}.json"
+        chown root:admin "${extDir}/${ubolExtId}.json" && chmod 0644 "${extDir}/${ubolExtId}.json"
+      ''
+    );
   };
 }
 ```
 
-**NixOS (`modules/profiles/nixos-gaming.nix` and `modules/desktops/plasma.nix`):** Drops the
-identical Chrome policy at `/etc/opt/chrome/policies/managed/homelab.json` on `gaming-pc` and
-`razer-blade`, and force-installs full **uBlock Origin** (`uBlock0@raymondhill.net`) pinned to
-the toolbar in NixOS Firefox via `programs.firefox.policies.ExtensionSettings`.
+**NixOS (`modules/apps/nixos/chrome.nix` and `modules/apps/nixos/firefox.nix`):** Because
+`/etc/opt/chrome/policies/managed/` is root-owned on Linux, Chrome honors both
+`DnsOverHttpsMode = "off"` and `ExtensionInstallForcelist` natively, while NixOS Firefox
+force-installs full **uBlock Origin** (`uBlock0@raymondhill.net`) pinned to the toolbar via
+`programs.firefox.policies.ExtensionSettings`.
 
 ## Scars and debugging notes
 
@@ -606,8 +617,9 @@ A few quick traps when wiring up HaGeZi:
   LuckyOrange, and Huawei telemetry domains. Direct `dig` checks against both `.200` and `.205`
   returned blocked responses on every single one. Flushing macOS and Chrome DNS caches
   immediately jumped the score from **80% to 97% (126/130)**—**126 out of 126 (100%) of every
-  DNS check on the entire test**, leaving only the four same-origin browser cosmetic and script
-  checks for **uBlock Origin Lite** (for **100%** overall).
+  DNS check on the entire test**, leaving only the four same-origin cosmetic and script checks
+  for browser-side filtering (note: uBlock's anti-breakage `noopjs` stubs can actually make
+  synthetic test harnesses underreport even while blocking zero-byte locally).
 
 ## What's next
 
