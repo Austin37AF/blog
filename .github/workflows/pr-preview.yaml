@@ -1,0 +1,156 @@
+name: PR Preview (blog-dev)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-blog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: arc-blog
+    steps:
+      - name: Checkout blog
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Build MkDocs preview bundle
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          cat > mkdocs.preview.yml <<EOF
+          INHERIT: mkdocs.yml
+          site_url: https://blog-dev.cyborgcomputing.net/pr-${PR_NUM}/
+          EOF
+          mkdir -p "$RUNNER_TEMP/out"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP/out:/out" \
+            -w /src \
+            python:3.12-slim \
+            sh -ec '
+              pip install --no-cache-dir -q -r requirements.txt
+              mkdocs build --strict -f mkdocs.preview.yml -d /tmp/site
+              tar -C /tmp/site -czf /out/site.tar.gz .
+            '
+
+      - name: Publish bundle to pr-previews portal
+        id: publish
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.head_ref }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PUBLISH_BASE: http://pr-previews-publish.pr-previews.svc.cluster.local:8081
+        run: |
+          set -euo pipefail
+          if ! curl -fsS --connect-timeout 3 --max-time 5 "${PUBLISH_BASE}/healthz" >/dev/null 2>&1; then
+            echo "::notice::pr-previews portal is not reachable yet; skipping live publish (MkDocs build succeeded)."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          query=$(jq -rn \
+            --arg title "$PR_TITLE" \
+            --arg branch "$PR_BRANCH" \
+            --arg sha "$PR_SHA" \
+            '"title=\($title|@uri)&branch=\($branch|@uri)&sha=\($sha|@uri)"')
+          curl -fsS -X PUT \
+            -H "Content-Type: application/gzip" \
+            --data-binary "@${RUNNER_TEMP}/out/site.tar.gz" \
+            "${PUBLISH_BASE}/blog/${PR_NUM}?${query}"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comment PR preview link
+        if: steps.publish.outputs.published == 'true'
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const pr = context.payload.pull_request.number;
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+            const marker = '<!-- pr-preview:blog -->';
+            const previewUrl = `https://blog-dev.cyborgcomputing.net/pr-${pr}/`;
+            const indexUrl = 'https://blog-dev.cyborgcomputing.net/';
+            const body = [
+              marker,
+              `### Blog PR Preview Ready`,
+              `- **Preview:** ${previewUrl}`,
+              `- **All active previews:** ${indexUrl}`,
+              `- **Commit:** \`${sha}\``,
+              '',
+              '_Private preview served inside the homelab (LAN / Tailscale). Cleaned up automatically when this PR closes._',
+            ].join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr,
+                body,
+              });
+            }
+
+  cleanup:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: arc-blog
+    steps:
+      - name: Delete preview from pr-previews portal
+        id: delete
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PUBLISH_BASE: http://pr-previews-publish.pr-previews.svc.cluster.local:8081
+        run: |
+          set -euo pipefail
+          if ! curl -fsS --connect-timeout 3 --max-time 5 "${PUBLISH_BASE}/healthz" >/dev/null 2>&1; then
+            echo "::notice::pr-previews portal not reachable; skipping cleanup."
+            echo "deleted=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsS -X DELETE "${PUBLISH_BASE}/blog/${PR_NUM}"
+          echo "deleted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mark PR preview cleaned up
+        if: steps.delete.outputs.deleted == 'true'
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const pr = context.payload.pull_request.number;
+            const marker = '<!-- pr-preview:blog -->';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: `${marker}\n_PR preview for #${pr} has been removed._`,
+              });
+            }
