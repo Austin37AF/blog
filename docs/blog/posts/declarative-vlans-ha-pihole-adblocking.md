@@ -71,16 +71,16 @@ homelab should still be fun, the Original Trilogy finally got completed in UniFi
 ```mermaid
 flowchart TB
     subgraph Zones["UDM Pro SE Zone-Based Firewall (OpenTofu)"]
-        INT["Internal Zone<br/>Episode IV - A New LAN (10.0.20.0/24)<br/>SSID: Episode V - The LAN Strikes Back<br/>DHCP DNS: .200 / .205 | IPS: On"]
+        INT["Internal Zone<br/>Trusted LAN (192.168.20.0/24)<br/>SSID: Home-WiFi<br/>DHCP DNS: .200 / .205 | IPS: On"]
 
-        subgraph LAB["Homelab Zone — Kamino (10.0.10.0/24) | IPS: On"]
+        subgraph LAB["Homelab Zone (192.168.10.0/24) | IPS: On"]
             PIS["Primary DNS — Keepalived VRRP (.200)<br/>pi-1 (.110) + pi-2 (.111)<br/>NixOS ARM64 + Blocky (DoT -> 1.1.1.2)"]
             K3S["k3s Cluster (.100-.105)<br/>Secondary DNS: Blocky on MetalLB (.205)<br/>Traefik (.202) | Prometheus & Grafana"]
             PI3["External Watchdog — pi-3 (.112)<br/>NixOS ARM64 + Uptime Kuma<br/>Direct 1.1.1.2 DNS -> Discord"]
         end
 
-        IOT["IoT Zone<br/>Droid Depot (10.0.30.0/24)<br/>SSID: LAN Solo (2.4 GHz)<br/>DHCP DNS: .200 / .205 | IPS: On"]
-        GST["Guest Zone (L2 + L3 Isolated)<br/>Episode VI - Return of the Guest (10.0.40.0/24)<br/>SSID: Mos Eisley Cantina | DNS: 1.1.1.2 | IPS: On<br/>Work VLAN (10.0.50.0/24) | ISP DNS | IPS: Off"]
+        IOT["IoT Zone (192.168.30.0/24)<br/>SSID: IoT-WiFi (2.4 GHz)<br/>DHCP DNS: .200 / .205 | IPS: On"]
+        GST["Guest Zone (L2 + L3 Isolated)<br/>Guest VLAN (192.168.40.0/24) | SSID: Guest-WiFi | DNS: 1.1.1.2 | IPS: On<br/>Work VLAN (192.168.50.0/24) | ISP DNS | IPS: Off"]
     end
 
     EXT["Internet — Cloudflare Malware-Blocking DoT (1.1.1.2 / 1.0.0.2)"]
@@ -102,7 +102,9 @@ flowchart TB
     GST --> EXT
 ```
 
-*(As in my last post, the `10.0.x.0/24` subnets above are sanitized examples.)*
+*(The `192.168.x.0/24` subnets and generic Wi-Fi names above are sanitized examples—I kept the
+Star Wars naming theme inside UniFi, just not on a public blog where unique SSIDs end up in
+wardriving databases like WiGLE.)*
 
 ### Rule #1 of a home network: don't break your spouse's workday
 
@@ -121,8 +123,8 @@ a single device on the rest of the network.
 
 ### A Guest Wi-Fi QR code that doesn't annoy people
 
-I also wanted to put a printed QR code out for friends visiting the house on `Mos Eisley
-Cantina`. One small UniFi quirk worth knowing: if you flip `is_guest = true` on a Wi-Fi network,
+I also wanted to put a printed QR code out for friends visiting the house on the Guest network.
+One small UniFi quirk worth knowing: if you flip `is_guest = true` on a Wi-Fi network,
 UniFi turns on its Hotspot captive-portal engine, which makes guests' phones pop up a clunky
 blank sign-in screen right after scanning the QR code.
 
@@ -144,7 +146,7 @@ While I was already touching UniFi, I cleaned up two shortcuts from earlier:
    Suricata's SSH scan alerts. Suppressing just those two noisy SSH scan signatures let me turn
    real IPS back on across every VLAN except the Work lane.
 
-One small OpenTofu detail on `Droid Depot` (IoT): UniFi's Zone-Based Firewall evaluates custom
+One small OpenTofu detail on the IoT VLAN: UniFi's Zone-Based Firewall evaluates custom
 rules in creation order, and the provider doesn't let you set the rule index directly. Adding an
 explicit `depends_on` on `Block IoT to Homelab` guarantees that `Allow IoT to DNS` (port 53 to
 `.200` and `.205` only) is always created first. Even better, because that rule only cares about
@@ -156,10 +158,10 @@ single firewall or DHCP change.
 ### Why I started with Pi-hole—and why I walked away from it
 
 My first version of this setup was an HA Pi-hole pair running inside k3s: a primary pod on
-MetalLB VIP `10.0.10.200` and a stateless secondary on `10.0.10.205`, both wired with
+MetalLB VIP `192.168.10.200` and a stateless secondary on `192.168.10.205`, both wired with
 `externalTrafficPolicy: Local` (so logs showed real client IPs instead of Kubernetes node IPs)
-and split-horizon records so `*.cyborgcomputing.net` apps hit Traefik locally while
-`blog.cyborgcomputing.net` still resolved to public GitHub Pages.
+and split-horizon records so internal `*.homelab.example` apps hit Traefik locally while
+public sites still resolved over the internet.
 
 Out of the box, Pi-hole's default blocklist barely put a dent in ad-heavy sites. Adding
 [HaGeZi's DNS Blocklists](https://github.com/hagezi/dns-blocklists) (`Multi PRO` plus `Threat
@@ -198,12 +200,12 @@ foundational infrastructure—it should be boring and have zero dependency on Ku
 
 So I split the two existing DNS IPs cleanly across two independent physical failure domains:
 
-- **Primary DNS (`10.0.10.200`) — Two PoE Raspberry Pi 4Bs (`pi-1` + `pi-2`):** Running bare
+- **Primary DNS (`192.168.10.200`) — Two PoE Raspberry Pi 4Bs (`pi-1` + `pi-2`):** Running bare
   NixOS ARM64 with Blocky and Keepalived unicast VRRP. If I take down the entire k3s cluster,
   nobody in the house even notices—internet and ad-blocking keep humming along. If I reboot or
   unplug `pi-1`, Keepalived hands `.200` over to `pi-2` in a few seconds and takes it right back
   once `pi-1` is healthy again.
-- **Secondary DNS (`10.0.10.205`) — k3s Cluster (MetalLB):** Two stateless Blocky pods running
+- **Secondary DNS (`192.168.10.205`) — k3s Cluster (MetalLB):** Two stateless Blocky pods running
   the exact same YAML rules and blocklists. If both Pis somehow went dark at the same time, k3s
   still catches every query.
 
@@ -254,15 +256,13 @@ services.blocky = {
       customTTL = "1h";
       filterUnmappedTypes = true;
       mapping = {
-        "homelab.cyborgcomputing.net" = "10.0.10.202";
-        "docs.cyborgcomputing.net"    = "10.0.10.202";
-        "argocd.cyborgcomputing.net"  = "10.0.10.202";
-        "grafana.cyborgcomputing.net" = "10.0.10.202";
-        "home.cyborgcomputing.net"    = "10.0.10.202";
-        "unifi.cyborgcomputing.net"   = "10.0.10.202";
-        "vault.cyborgcomputing.net"   = "10.0.10.202";
-        "delistd.cyborgcomputing.net" = "10.0.10.202";
-        # blog.cyborgcomputing.net stays unmapped -> public GitHub Pages
+        "dashboard.homelab.example" = "192.168.10.202";
+        "docs.homelab.example"      = "192.168.10.202";
+        "gitops.homelab.example"    = "192.168.10.202";
+        "grafana.homelab.example"   = "192.168.10.202";
+        "home.homelab.example"      = "192.168.10.202";
+        "vault.homelab.example"     = "192.168.10.202";
+        # Public blog subdomain stays unmapped -> resolves publicly on GitHub Pages
       };
     };
 
@@ -378,9 +378,9 @@ Almost every layer had at least one gotcha worth saving someone else an hour on:
 
 A couple hardware projects are next on deck:
 
-- Getting `pi-3` flashed and plugged into PoE port 4 so Uptime Kuma is watching the cluster from
+- Getting `pi-3` flashed and plugged into the switch so Uptime Kuma is watching the cluster from
   the outside.
-- Swapping out `k8s-agent-2`'s slow spinning disk by bringing up `k8s-agent-3` on port 20.
+- Swapping out `k8s-agent-2`'s slow spinning disk by bringing up `k8s-agent-3` on newer hardware.
 - Finishing the browser migration to Brave on personal machines and retiring Chrome there.
 - Saving up for a proper UniFi UNAS Pro down the road instead of burning a ton of wall power
   keeping old enterprise SAS spinners alive.
