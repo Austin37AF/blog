@@ -53,7 +53,7 @@ The lab spans three platforms:
 - **NixOS workstations:** a gaming desktop (`gaming-pc`), a laptop (`razer-blade`), and
   NixOS-WSL (`wsl`).
 - **Apple Silicon Macs:** a personal Mac mini (`austin-mini`) that doubles as a control
-  workstation and self-hosted Darwin CI runner, plus a MacBook (`austin-m5-pro`), both
+  workstation and self-hosted Darwin CI runner, plus a work MacBook, both
   managed with [nix-darwin](https://github.com/nix-darwin/nix-darwin) and
   [Home Manager](https://github.com/nix-community/home-manager).
 
@@ -152,7 +152,7 @@ The entire cluster topology lives in one attrset in `hosts/k8s/cluster-config.ni
 ```nix
   nodes = {
     k8s-server-1 = {
-      ip = "10.0.10.100";
+      ip = "192.168.10.100";
       role = "server";
       clusterInit = true;  # First node initializes the cluster
     };
@@ -160,7 +160,7 @@ The entire cluster topology lives in one attrset in `hosts/k8s/cluster-config.ni
 
     # Tainted worker for CI and heavy jobs
     k8s-agent-2 = {
-      ip = "10.0.10.104";
+      ip = "192.168.10.104";
       role = "agent";
       clusterInit = false;
       driver = "e1000e";  # ASUS desktop onboard NIC (eno1), not the minis' tg3
@@ -403,7 +403,7 @@ infrastructure, so I enabled an `iptables -m recent` rule dropping more than fou
 connections in 60 seconds. Immediately, `heimdall` and `deploy-rs` (which open rapid SSH
 sessions per node) locked my own control workstations out of the cluster.
 
-Even after adding a LAN exemption (`10.0.20.0/24`), rules appended directly to `INPUT`
+Even after adding a LAN exemption (`192.168.20.0/24`), rules appended directly to `INPUT`
 survive NixOS firewall reloads, so the new rule stacked *behind* the old un-exempted rule.
 Worse, `iptables-nft` can't `-D` delete `recent`-match rules by spec. The permanent fix in
 `modules/server/hardening.nix` uses a dedicated flushed `ssh-ratelimit` chain and purges
@@ -415,8 +415,8 @@ legacy `recent:` rules from `INPUT` by reverse line number:
       # (by line number: iptables-nft can't -D rules with a `recent` match by spec)
       iptables -L INPUT --line-numbers -n | grep 'recent:' | cut -d' ' -f1 | sort -rn | xargs -r -n1 iptables -D INPUT
       iptables -N ssh-ratelimit 2>/dev/null || iptables -F ssh-ratelimit
-      iptables -A ssh-ratelimit -s 10.0.20.0/24 -j RETURN
-      iptables -A ssh-ratelimit -s 10.0.10.0/24 -j RETURN
+      iptables -A ssh-ratelimit -s 192.168.20.0/24 -j RETURN
+      iptables -A ssh-ratelimit -s 192.168.10.0/24 -j RETURN
       iptables -A ssh-ratelimit -i tailscale0 -j RETURN
       iptables -A ssh-ratelimit -m recent --set
       iptables -A ssh-ratelimit -m recent --update --seconds 60 --hitcount 4 -j DROP
@@ -496,7 +496,7 @@ rebooted node itself first:
 of Heimdall blindly probed Tailscale hostnames over SSH and waited for timeouts; parsing
 `tailscale status --json` once via `sync.Once` and only using `Online: true` peers made
 lookups instant. Because Tailscale hostnames aren't in k3s TLS cert SANs, `heimdall cluster
-connect` pins the server URL to `https://10.0.10.100:6443` inside a standalone
+connect` pins the server URL to `https://192.168.10.100:6443` inside a standalone
 `~/.kube/config-homelab` (`0600`) so it never touches `~/.kube/config`. And while fighting
 Docker Desktop `kind` registry mirrors during `bifrost` testing, I built a whole `heimdall
 registry` command, then realized setting `imagePullPolicy` to `Always` and pulling straight
@@ -546,7 +546,7 @@ stack:
 - **Removing `k8s-server-1` as a single point of failure.** `heimdall cluster update` fails
   over across control-plane servers during drains, but everything else still pins
   `k8s-server-1`: `cluster connect`, `status` (via `~/.kube/config-homelab`), and
-  `cluster-config.nix`'s `serverAddr` hardcode `10.0.10.100:6443`, while `bifrost`, `sync`,
+  `cluster-config.nix`'s `serverAddr` hardcode `192.168.10.100:6443`, while `bifrost`, `sync`,
   `logs`, and `cluster status` hardcode `k8s-server-1` over SSH. Adding an HA API VIP (like
   `kube-vip`) and SSH failover is high on the list.
 - **Known CLI bugs and the `heimdall` vs. `rebuild` split.** `heimdall upgrade` assumes HTTP
