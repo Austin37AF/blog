@@ -1,0 +1,293 @@
+name: PR Preview (blog-dev)
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: pr-preview-blog-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: arc-blog
+    steps:
+      - name: Checkout blog
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: List changed Markdown files in PR
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              per_page: 100,
+            });
+            const mdFiles = files
+              .filter((f) => f.status !== 'removed' && f.filename.startsWith('docs/') && f.filename.endsWith('.md'))
+              .map((f) => f.filename);
+            const outDir = path.join(process.env.RUNNER_TEMP, 'out');
+            fs.mkdirSync(outDir, { recursive: true });
+            fs.writeFileSync(path.join(outDir, 'changed_files.json'), JSON.stringify(mdFiles));
+
+      - name: Build MkDocs preview bundle & resolve changed page URLs
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          cat > mkdocs.preview.yml <<EOF
+          INHERIT: mkdocs.yml
+          site_url: https://blog-dev.cyborgcomputing.net/pr-${PR_NUM}/
+          EOF
+          mkdir -p "$RUNNER_TEMP/out"
+          cat > "$RUNNER_TEMP/out/resolve_pages.py" <<'PY'
+          import html, json, os, pathlib, re, yaml
+
+          pr = os.environ["PR_NUM"]
+          base_url = f"https://blog-dev.cyborgcomputing.net/pr-{pr}/"
+          site = pathlib.Path("/tmp/site")
+          src = pathlib.Path("/src")
+          changed = json.loads(pathlib.Path("/out/changed_files.json").read_text())
+
+          def parse_frontmatter(md_path: pathlib.Path):
+              text = md_path.read_text(encoding="utf-8", errors="ignore")
+              fm = {}
+              body = text
+              if text.startswith("---\n"):
+                  parts = text.split("\n---", 1)
+                  if len(parts) == 2:
+                      try:
+                          fm = yaml.safe_load(parts[0][4:]) or {}
+                      except Exception:
+                          fm = {}
+                      body = parts[1]
+              h1 = ""
+              m = re.search(r"^#\s+(.+)$", body, re.M)
+              if m:
+                  h1 = m.group(1).strip()
+              return fm, h1
+
+          def extract_title(html_path: pathlib.Path, fallback: str) -> str:
+              text = html_path.read_text(encoding="utf-8", errors="ignore")
+              m = re.search(r"<h1[^>]*>(.*?)</h1>", text, re.S)
+              if m:
+                  clean = re.sub(r"<[^>]+>", "", m.group(1)).replace("¶", "").strip()
+                  if clean:
+                      return html.unescape(clean)
+              m = re.search(r"<title>(.*?)</title>", text, re.S)
+              if m:
+                  return html.unescape(m.group(1).split(" - ")[0].strip())
+              return fallback
+
+          def resolve_blog_post(rel: str):
+              md_path = src / rel
+              if not md_path.is_file():
+                  return None
+              fm, h1 = parse_frontmatter(md_path)
+              raw_date = fm.get("date")
+              if isinstance(raw_date, dict):
+                  raw_date = raw_date.get("created")
+              date_str = str(raw_date or "").strip()[:10]
+              slug = str(fm.get("slug") or "").strip()
+              if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_str):
+                  return None
+              y, m, d = date_str.split("-")
+              candidates = []
+              for prefix in [site / "blog" / y / m / d, site / y / m / d]:
+                  if prefix.is_dir():
+                      for child in sorted(prefix.iterdir()):
+                          idx = child / "index.html"
+                          if idx.is_file():
+                              candidates.append((child.name, idx))
+              if not candidates:
+                  return None
+              if slug:
+                  for name, idx in candidates:
+                      if name == slug:
+                          return idx
+              if len(candidates) == 1:
+                  return candidates[0][1]
+              if h1:
+                  for _, idx in candidates:
+                      if extract_title(idx, "").lower() == h1.lower():
+                          return idx
+              stem = md_path.stem.lower()
+              for name, idx in candidates:
+                  if name.lower() == stem:
+                      return idx
+              return candidates[0][1]
+
+          pages = []
+          for rel in changed:
+              target = None
+              if rel.startswith("docs/blog/posts/"):
+                  target = resolve_blog_post(rel)
+              else:
+                  inner = rel[len("docs/"):]
+                  if inner == "index.md":
+                      url_path = ""
+                  elif inner.endswith("/index.md"):
+                      url_path = inner[:-len("index.md")]
+                  else:
+                      url_path = inner[:-len(".md")] + "/"
+                  cand = site / url_path / "index.html" if url_path else site / "index.html"
+                  if cand.is_file():
+                      target = cand
+              if target and target.is_file():
+                  rel_dir = target.parent.relative_to(site).as_posix()
+                  url_path = "" if rel_dir == "." else rel_dir + "/"
+                  pages.append({
+                      "file": rel,
+                      "title": extract_title(target, rel),
+                      "url": base_url + url_path,
+                  })
+          pathlib.Path("/out/changed_pages.json").write_text(json.dumps(pages), encoding="utf-8")
+          PY
+          docker run --rm \
+            -e PR_NUM="$PR_NUM" \
+            -v "$GITHUB_WORKSPACE:/src:ro" \
+            -v "$RUNNER_TEMP/out:/out" \
+            -w /src \
+            python:3.12-slim \
+            sh -ec '
+              pip install --no-cache-dir -q -r requirements.txt
+              mkdocs build --strict -f mkdocs.preview.yml -d /tmp/site
+              python3 /out/resolve_pages.py
+              tar -C /tmp/site -czf /out/site.tar.gz .
+            '
+
+      - name: Publish bundle to pr-previews portal
+        id: publish
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BRANCH: ${{ github.head_ref }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PUBLISH_BASE: http://pr-previews-publish.pr-previews.svc.cluster.local:8081
+        run: |
+          set -euo pipefail
+          if ! curl -fsS --connect-timeout 3 --max-time 5 "${PUBLISH_BASE}/healthz" >/dev/null 2>&1; then
+            echo "::notice::pr-previews portal is not reachable yet; skipping live publish (MkDocs build succeeded)."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          query=$(jq -rn \
+            --arg title "$PR_TITLE" \
+            --arg branch "$PR_BRANCH" \
+            --arg sha "$PR_SHA" \
+            '"title=\($title|@uri)&branch=\($branch|@uri)&sha=\($sha|@uri)"')
+          curl -fsS -X PUT \
+            -H "Content-Type: application/gzip" \
+            --data-binary "@${RUNNER_TEMP}/out/site.tar.gz" \
+            "${PUBLISH_BASE}/blog/${PR_NUM}?${query}"
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Comment PR preview link
+        if: steps.publish.outputs.published == 'true'
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const pr = context.payload.pull_request.number;
+            const sha = context.payload.pull_request.head.sha.slice(0, 7);
+            const marker = '<!-- pr-preview:blog -->';
+            const previewUrl = `https://blog-dev.cyborgcomputing.net/pr-${pr}/`;
+            const indexUrl = 'https://blog-dev.cyborgcomputing.net/';
+            const pagesFile = path.join(process.env.RUNNER_TEMP, 'out', 'changed_pages.json');
+            const pages = fs.existsSync(pagesFile) ? JSON.parse(fs.readFileSync(pagesFile, 'utf8')) : [];
+
+            const lines = [marker, '### Blog PR Preview Ready'];
+            if (pages.length > 0) {
+              lines.push('', '**Direct links to changed pages:**');
+              for (const p of pages) {
+                lines.push(`- [${p.title}](${p.url}) (\`${p.file}\`)`);
+              }
+              lines.push('', `_Full preview: ${previewUrl} · All previews: ${indexUrl} · Commit \`${sha}\`_`);
+            } else {
+              lines.push(
+                `- **Preview:** ${previewUrl}`,
+                `- **All active previews:** ${indexUrl}`,
+                `- **Commit:** \`${sha}\``,
+                '',
+                '_No Markdown pages changed in this PR. Private preview served inside the homelab (LAN / Tailscale); cleaned up automatically when this PR closes._',
+              );
+            }
+            const body = lines.join('\n');
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body,
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: pr,
+                body,
+              });
+            }
+
+  cleanup:
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: arc-blog
+    steps:
+      - name: Delete preview from pr-previews portal
+        id: delete
+        env:
+          PR_NUM: ${{ github.event.pull_request.number }}
+          PUBLISH_BASE: http://pr-previews-publish.pr-previews.svc.cluster.local:8081
+        run: |
+          set -euo pipefail
+          if ! curl -fsS --connect-timeout 3 --max-time 5 "${PUBLISH_BASE}/healthz" >/dev/null 2>&1; then
+            echo "::notice::pr-previews portal not reachable; skipping cleanup."
+            echo "deleted=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          curl -fsS -X DELETE "${PUBLISH_BASE}/blog/${PR_NUM}"
+          echo "deleted=true" >> "$GITHUB_OUTPUT"
+
+      - name: Mark PR preview cleaned up
+        if: steps.delete.outputs.deleted == 'true'
+        uses: actions/github-script@60a0d83039c74a4aee543508d2ffcb1c3799cdea # v7.0.1
+        with:
+          script: |
+            const pr = context.payload.pull_request.number;
+            const marker = '<!-- pr-preview:blog -->';
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: pr,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: `${marker}\n_PR preview for #${pr} has been removed._`,
+              });
+            }
