@@ -66,7 +66,7 @@ each layer still holds if the one above it slips.
 ```mermaid
 flowchart TB
     subgraph Workstations["Workstations (tag:homelab / autogroup:admin)"]
-        DEV["Macs + NixOS desktops<br/>Workstation VLAN (10.0.20.0/24)"]
+        DEV["Macs + NixOS desktops<br/>Workstation VLAN (192.168.20.0/24)"]
     end
 
     subgraph L1["Layer 1: Tailscale ACLs + OpenTofu"]
@@ -90,7 +90,7 @@ flowchart TB
     ACL --> TLS
     TLS --> APPS
     KYV -.->|"Enforce on CREATE/UPDATE"| APPS
-    ARC -.->|"arc-infrastructure only: 10.0.10.1:443"| GW["Router API"]
+    ARC -.->|"arc-infrastructure only: 192.168.10.1:443"| GW["Router API"]
 ```
 
 ## Layer 1: Closing the Tailscale bypass around VLAN firewalls
@@ -98,7 +98,7 @@ flowchart TB
 The most interesting gap I found was hiding in plain sight.
 
 On my UDM SE, UniFi firewall rules already blocked traffic from the cluster VLAN
-(`10.0.10.0/24`) to the workstation VLAN (`10.0.20.0/24`) at L3. On paper, a compromised k3s
+(`192.168.10.0/24`) to the workstation VLAN (`192.168.20.0/24`) at L3. On paper, a compromised k3s
 node couldn't touch my Macs or NixOS desktops. In practice, every k3s node and workstation
 carried the same `tag:homelab` in Tailscale, and `policy.hujson` granted `tag:homelab` full
 `"ip": ["*"]` access to `tag:homelab`. Any node in the cluster could route straight around
@@ -394,7 +394,7 @@ spec:
   egress:
     - to:
         - ipBlock:
-            cidr: 10.0.10.1/32
+            cidr: 192.168.10.1/32
       ports:
         - protocol: TCP
           port: 443
@@ -403,7 +403,7 @@ spec:
 In `apps/arc-runners.yaml`, the `ApplicationSet` stamps `homelab/arc-repo: "{{repo}}"` onto
 each scale set's pod template. That way `arc-docs` and `arc-heimdall` have zero path to the
 LAN, cluster pods, or Tailscale peers, while `arc-infrastructure` gets a single `/32`
-exception to `10.0.10.1:443` so OpenTofu can manage the UniFi controller.
+exception to `192.168.10.1:443` so OpenTofu can manage the UniFi controller.
 
 ### Core apps and the k3s/MetalLB SNAT catch
 
